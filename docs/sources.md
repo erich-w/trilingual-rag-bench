@@ -36,7 +36,8 @@ Notes
 | item | value | source | status |
 |---|---|---|---|
 | configs | `20231101.en`, `20231101.id`, `20231101.zh` | several public loaders (e.g. chardet `scripts/data_sources.py` uses `wikimedia/wikipedia` with `20231101.<lang>`) | secondary |
-| split / fields | `train`; `id`, `url`, `title`, `text` | same | secondary |
+| split / fields | `train`; `id`, `url`, `title`, `text` | same | secondary (confirmed by a successful CI data build) |
+| sampling | 2 parquet shards per config drawn with the seed, a seeded row sample inside each (4 × the needed count), read in 1,000-row batches. The `datasets` streaming reader was dropped after it exhausted the 7.9 GB CI runner within 40 s | `trirag.data.distractors.sample_wikipedia_articles`; files recorded in the manifest | — |
 | licence | CC BY-SA 3.0 / GFDL (Wikipedia text licence) | Wikipedia | secondary |
 | zh script | zh Wikipedia stores each article in the script its editors used (mixed). We assign chunks to `zho_Hant` / `zho_Hans` by OpenCC script detection (≥ 95 % script-specific characters); text is never converted | design decision | — |
 

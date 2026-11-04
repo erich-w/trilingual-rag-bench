@@ -19,10 +19,11 @@ from trirag.data.belebele import (
     save_belebele,
 )
 from trirag.data.distractors import (
+    ShardSample,
+    hub_wikipedia_articles,
     load_distractors,
     sample_distractors,
     save_distractors,
-    stream_wikipedia,
 )
 from trirag.data.types import Doc
 from trirag.manifest import resolve_dataset_revision, update_manifest
@@ -95,10 +96,20 @@ def prepare_data(
         w_rev = resolve_dataset_revision(wcfg.repo_id, wcfg.revision)
         console.print(f"[bold]Wikipedia[/] {wcfg.repo_id}@{w_rev}")
         configs: dict[str, str] = {lang: wcfg.configs[lang] for lang in settings.langs}
-        streams = {
-            cfg: stream_wikipedia(wcfg.repo_id, cfg, w_rev, settings.seed, wcfg.shuffle_buffer)
-            for cfg in sorted(set(configs.values()))
-        }
+        shard_records: dict[str, ShardSample] = {}
+        streams = {}
+        for cfg in sorted(set(configs.values())):
+            n_variants = sum(1 for c in configs.values() if c == cfg)
+            shard_records[cfg] = ShardSample(config=cfg)
+            streams[cfg] = hub_wikipedia_articles(
+                wcfg.repo_id,
+                cfg,
+                w_rev,
+                settings.seed,
+                wcfg.candidate_factor * wcfg.n_distractors * n_variants,
+                wcfg.n_shards,
+                record=shard_records[cfg],
+            )
         targets: dict[str, int] = {
             lang: int(stats["passage_chars_median"][lang]) for lang in settings.langs
         }
@@ -113,7 +124,6 @@ def prepare_data(
             classifier=ScriptClassifier(
                 purity=wcfg.script_purity, min_specific=wcfg.script_min_specific
             ),
-            max_articles=wcfg.max_articles,
         )
         # Close the partially consumed streams now, so their reader threads do not linger.
         for stream in streams.values():
@@ -126,7 +136,15 @@ def prepare_data(
             "revision": w_rev,
             "configs": configs,
             "n_distractors": wcfg.n_distractors,
-            "shuffle_buffer": wcfg.shuffle_buffer,
+            "candidate_factor": wcfg.candidate_factor,
+            "shards": {
+                cfg: {
+                    "files": r.files,
+                    "rows_per_file": r.rows_per_file,
+                    "candidates": r.candidates,
+                }
+                for cfg, r in shard_records.items()
+            },
             "target_chars": targets,
             "script_purity": wcfg.script_purity,
             "script_min_specific": wcfg.script_min_specific,

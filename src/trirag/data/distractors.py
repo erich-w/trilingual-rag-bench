@@ -1,8 +1,8 @@
 """Wikipedia distractors for hard mode.
 
-For each language variant we stream Wikipedia articles in a seeded, shuffled order, cut **one**
-chunk of roughly Belebele-passage length from each article, and keep the first
-``n_distractors`` chunks. Chinese Wikipedia mixes scripts, so zh chunks are routed to
+For each language variant we draw seeded random articles from Wikipedia (two seeded parquet
+shards per config, seeded row sample inside each, read in small batches), cut **one** chunk of
+roughly Belebele-passage length from each article, and keep the first ``n_distractors`` chunks. Chinese Wikipedia mixes scripts, so zh chunks are routed to
 ``zho_Hant`` or ``zho_Hans`` by script detection with OpenCC. The detection only *reads* the
 text: stored distractor text is exactly what Wikipedia contains. Mixed or ambiguous chunks are
 skipped (and counted in the stats).
@@ -218,20 +218,99 @@ def sample_distractors(
         if short:
             raise RuntimeError(
                 f"{cfg}: only {[len(out[lang]) for lang in short]} distractors for {short} after "
-                f"{st.articles_read} articles (need {n}); raise wikipedia.max_articles"
+                f"{st.articles_read} articles (need {n}); raise wikipedia.candidate_factor"
             )
     return out, stats
 
 
-def stream_wikipedia(
-    repo_id: str, config: str, revision: str, seed: int, buffer_size: int
-) -> Generator[Article, None, None]:  # pragma: no cover - network
-    from datasets import load_dataset
+@dataclass
+class ShardSample:
+    """Which parquet files and how many rows were drawn for one Wikipedia config."""
 
-    ds = load_dataset(repo_id, config, split="train", streaming=True, revision=revision)
-    ds = ds.shuffle(seed=seed, buffer_size=buffer_size)
-    for row in ds:
-        yield Article(article_id=str(row["id"]), title=str(row["title"]), text=str(row["text"]))
+    config: str
+    files: list[str] = field(default_factory=list)
+    rows_per_file: dict[str, int] = field(default_factory=dict)
+    candidates: int = 0
+
+
+def sample_wikipedia_articles(
+    config: str,
+    n_candidates: int,
+    seed: int,
+    list_files: Callable[[], list[str]],
+    open_file: Callable[[str], Any],
+    n_shards: int = 2,
+    batch_size: int = 1000,
+    record: ShardSample | None = None,
+) -> Generator[Article, None, None]:
+    """Seeded random articles from a Wikipedia config without loading whole shards.
+
+    Draws ``n_shards`` parquet files with a seeded RNG, then a seeded random set of row indices
+    in each, keeps only those rows while reading the file in small record batches, and yields the
+    pooled candidates in a seeded random order. Memory is bounded by one batch plus the sample.
+    ``list_files`` returns the config's parquet paths; ``open_file`` returns a
+    ``pyarrow.parquet.ParquetFile`` for one of them (injectable for tests).
+    """
+    rng = _rng(seed, config)
+    files = sorted(f for f in list_files() if f.endswith(".parquet"))
+    if not files:
+        raise RuntimeError(f"no parquet files found for {config}")
+    picked = sorted(
+        int(i) for i in rng.choice(len(files), size=min(n_shards, len(files)), replace=False)
+    )
+    per_file = -(-n_candidates // len(picked))
+    pool: list[Article] = []
+    for i in picked:
+        name = files[i]
+        pf = open_file(name)
+        n_rows = int(pf.metadata.num_rows)
+        take = {int(x) for x in rng.choice(n_rows, size=min(per_file, n_rows), replace=False)}
+        offset = 0
+        for batch in pf.iter_batches(batch_size=batch_size, columns=["id", "title", "text"]):
+            cols = batch.to_pydict()
+            for j in range(batch.num_rows):
+                if offset + j in take:
+                    pool.append(
+                        Article(str(cols["id"][j]), str(cols["title"][j]), str(cols["text"][j]))
+                    )
+            offset += batch.num_rows
+        if record is not None:
+            record.files.append(name)
+            record.rows_per_file[name] = n_rows
+    order = rng.permutation(len(pool))
+    if record is not None:
+        record.config = config
+        record.candidates = len(pool)
+    for k in order:
+        yield pool[int(k)]
+
+
+def hub_wikipedia_articles(
+    repo_id: str,
+    config: str,
+    revision: str,
+    seed: int,
+    n_candidates: int,
+    n_shards: int,
+    record: ShardSample | None = None,
+) -> Generator[Article, None, None]:  # pragma: no cover - network
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfApi, hf_hub_download
+
+    def list_files() -> list[str]:
+        return [
+            f
+            for f in HfApi().list_repo_files(repo_id, repo_type="dataset", revision=revision)
+            if f.startswith(f"{config}/")
+        ]
+
+    def open_file(name: str) -> Any:
+        path = hf_hub_download(repo_id, name, repo_type="dataset", revision=revision)
+        return pq.ParquetFile(path)
+
+    yield from sample_wikipedia_articles(
+        config, n_candidates, seed, list_files, open_file, n_shards=n_shards, record=record
+    )
 
 
 def save_distractors(docs: Mapping[str, Sequence[Doc]], path: Path) -> None:

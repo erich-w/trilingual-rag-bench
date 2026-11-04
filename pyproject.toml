@@ -9,6 +9,7 @@ authors = [{ name = "erich-w" }]
 dependencies = [
     "datasets>=2.19",
     "huggingface-hub>=0.23",
+    "pyarrow>=15",
     "numpy>=1.26",
     "scipy>=1.11",
     "rank-bm25>=0.2.2",
@@ -58,7 +59,7 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["tomli", "rank_bm25.*", "jieba.*", "opencc.*", "Sastrawi.*", "sentence_transformers.*", "datasets.*", "scipy.*", "matplotlib.*", "torch.*", "transformers.*", "anthropic.*"]
+module = ["tomli", "pyarrow.*", "rank_bm25.*", "jieba.*", "opencc.*", "Sastrawi.*", "sentence_transformers.*", "datasets.*", "scipy.*", "matplotlib.*", "torch.*", "transformers.*", "anthropic.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

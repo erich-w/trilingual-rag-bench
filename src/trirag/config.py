@@ -69,11 +69,11 @@ class WikipediaSettings(BaseModel):
     )
     #: Number of distractor passages per language variant (hard mode).
     n_distractors: int = 5000
-    #: Shuffle buffer for the streamed dataset (deterministic given seed + revision). Kept small:
-    #: a buffer of full Wikipedia articles is held in memory while sampling.
-    shuffle_buffer: int = 2_000
-    #: Hard cap on articles read per config while collecting distractors.
-    max_articles: int = 200_000
+    #: Candidate articles drawn per config = candidate_factor x n_distractors x (variants sharing
+    #: the config). Not every article yields a usable chunk or a clean script, so draw extra.
+    candidate_factor: int = 4
+    #: Parquet shards drawn (seeded) per config; rows are sampled inside them.
+    n_shards: int = 2
     #: Minimum script purity for assigning a zh chunk to Hant or Hans.
     script_purity: float = 0.95
     #: Minimum number of script-specific characters required to classify a zh chunk.

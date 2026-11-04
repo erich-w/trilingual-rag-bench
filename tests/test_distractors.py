@@ -105,3 +105,55 @@ def test_streams_are_closed_after_sampling() -> None:
 
     sample_distractors({"en": gen("e")}, {"eng_Latn": "en"}, {"eng_Latn": 120}, n=2, seed=0)
     assert closed == ["e"]
+
+
+def _parquet_files(tmp_path, n_files: int = 3, rows: int = 40):  # type: ignore[no-untyped-def]
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    names = []
+    for f in range(n_files):
+        ids = [f"{f}-{i}" for i in range(rows)]
+        table = pa.table(
+            {"id": ids, "url": ids, "title": ids, "text": [f"{EN_ARTICLE}\nRow {x}." for x in ids]}
+        )
+        name = f"20231101.en/train-{f:05d}-of-{n_files:05d}.parquet"
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(table, tmp_path / name, row_group_size=7)
+        names.append(name)
+    return names
+
+
+def test_sample_wikipedia_articles_deterministic(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import pyarrow.parquet as pq
+
+    from trirag.data.distractors import ShardSample, sample_wikipedia_articles
+
+    names = _parquet_files(tmp_path)
+
+    def draw(seed: int) -> tuple[list[str], ShardSample]:
+        rec = ShardSample(config="20231101.en")
+        arts = list(
+            sample_wikipedia_articles(
+                "20231101.en",
+                30,
+                seed,
+                lambda: list(names),
+                lambda n: pq.ParquetFile(tmp_path / n),
+                n_shards=2,
+                batch_size=5,
+                record=rec,
+            )
+        )
+        return [a.article_id for a in arts], rec
+
+    a, rec = draw(1)
+    b, _ = draw(1)
+    c, _ = draw(2)
+    assert a == b
+    assert a != c
+    assert len(a) == 30
+    assert len(set(a)) == 30
+    assert len(rec.files) == 2
+    assert rec.candidates == 30
+    assert {x.split("-")[0] for x in a} == {n.split("-")[1].lstrip("0") or "0" for n in rec.files}
