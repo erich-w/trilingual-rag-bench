@@ -1,0 +1,114 @@
+# Dense retrievers. One table per system; the table key is the system id used on the CLI.
+#
+# Fields
+#   hf_id              Hugging Face model id
+#   revision           pinned commit sha (verified by `trirag verify-hub`, recorded in manifest.json)
+#   query_prefix       text prepended to every query before embedding
+#   passage_prefix     text prepended to every passage before embedding
+#   max_length         max tokens per input (longer inputs are truncated; the run reports how many)
+#   pooling            expected pooling of the sentence-transformers model ("mean" | "cls");
+#                      checked against the loaded model, a mismatch is an error
+#   normalize          L2-normalise embeddings before cosine scoring (must be true)
+#   trust_remote_code  needed by models that ship custom modelling code
+#   license            model licence (as stated on the model card)
+#   enabled            include in `--models all`
+#
+# Provenance of each value is documented in docs/sources.md. BM25 is built in (system id `bm25`).
+
+[models.e5-small]
+hf_id = "intfloat/multilingual-e5-small"
+revision = "fd1525a9fd15316a2d503bf26ab031a61d056e98"
+query_prefix = "query: "
+passage_prefix = "passage: "
+max_length = 512
+pooling = "mean"
+normalize = true
+trust_remote_code = false
+license = "mit"
+params_m = 118
+enabled = true
+
+[models.e5-base]
+hf_id = "intfloat/multilingual-e5-base"
+revision = "d13f1b27baf31030b7fd040960d60d909913633f"
+query_prefix = "query: "
+passage_prefix = "passage: "
+max_length = 512
+pooling = "mean"
+normalize = true
+trust_remote_code = false
+license = "mit"
+params_m = 278
+enabled = true
+
+[models.bge-m3]
+# Dense output only (CLS pooling). No instruction prefix is needed for retrieval.
+# max_length capped at 512 (the model supports 8192); Belebele passages are far shorter.
+hf_id = "BAAI/bge-m3"
+revision = "5617a9f61b028005a4858fdac845db406aefb181"
+query_prefix = ""
+passage_prefix = ""
+max_length = 512
+pooling = "cls"
+normalize = true
+trust_remote_code = false
+license = "mit"
+params_m = 568
+enabled = true
+
+[models.minilm-l12]
+# sentence-transformers default max_seq_length for this model is 128 tokens; we keep the
+# model's own setting and report the truncation rate instead of silently extending it.
+hf_id = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+revision = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
+query_prefix = ""
+passage_prefix = ""
+max_length = 128
+pooling = "mean"
+normalize = true
+trust_remote_code = false
+license = "apache-2.0"
+params_m = 118
+enabled = true
+
+[models.labse]
+# Bitext-mining model (translation pairs), included as a contrast: it should be strongly
+# language-agnostic but is not trained for question -> passage retrieval.
+hf_id = "sentence-transformers/LaBSE"
+revision = "e34fab64a3011d2176c99545a93d5cbddc9a91b7"
+query_prefix = ""
+passage_prefix = ""
+max_length = 256
+pooling = "cls"
+normalize = true
+trust_remote_code = false
+license = "apache-2.0"
+params_m = 471
+enabled = true
+
+[models.gte-multi-base]
+# Ships custom modelling code (trust_remote_code), pinned by `revision`. No instruction prefix.
+# max_length capped at 512 (the model supports 8192).
+hf_id = "Alibaba-NLP/gte-multilingual-base"
+revision = "ca1791e0bcc104f6db161f27de1340241b13c5a4"
+query_prefix = ""
+passage_prefix = ""
+max_length = 512
+pooling = "cls"
+normalize = true
+trust_remote_code = true
+license = "apache-2.0"
+params_m = 305
+enabled = true
+
+# Optional API embedding provider (off by default). Any OpenAI-compatible /embeddings endpoint.
+# [models.openai-3-small]
+# provider = "openai"
+# hf_id = "text-embedding-3-small"
+# revision = "api"
+# api_base = "https://api.openai.com/v1"
+# api_key_env = "OPENAI_API_KEY"
+# max_length = 8191
+# pooling = "api"
+# license = "proprietary"
+# enabled = false
