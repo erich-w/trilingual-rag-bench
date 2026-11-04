@@ -69,8 +69,9 @@ class WikipediaSettings(BaseModel):
     )
     #: Number of distractor passages per language variant (hard mode).
     n_distractors: int = 5000
-    #: Shuffle buffer for the streamed dataset (deterministic given seed + revision).
-    shuffle_buffer: int = 10_000
+    #: Shuffle buffer for the streamed dataset (deterministic given seed + revision). Kept small:
+    #: a buffer of full Wikipedia articles is held in memory while sampling.
+    shuffle_buffer: int = 2_000
     #: Hard cap on articles read per config while collecting distractors.
     max_articles: int = 200_000
     #: Minimum script purity for assigning a zh chunk to Hant or Hans.

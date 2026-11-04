@@ -40,7 +40,9 @@ jobs:
       - name: Verify dataset/model facts against the Hub
         run: uv run trirag verify-hub --out docs/hub_snapshot.json
       - name: Download and build corpora
-        run: uv run trirag data
+        run: |
+          (while true; do free -m | awk 'NR==2{print "[mem] used MB:", $3, "of", $2}'; sleep 15; done) &
+          uv run trirag data
       - uses: actions/upload-artifact@v4
         if: always()
         with:

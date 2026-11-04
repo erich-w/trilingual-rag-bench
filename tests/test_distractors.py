@@ -92,3 +92,16 @@ def test_sample_distractors_raises_when_short() -> None:
             n=5,
             seed=0,
         )
+
+
+def test_streams_are_closed_after_sampling() -> None:
+    closed: list[str] = []
+
+    def gen(prefix: str):  # type: ignore[no-untyped-def]
+        try:
+            yield from _articles(prefix, [EN_ARTICLE], 50)
+        finally:
+            closed.append(prefix)
+
+    sample_distractors({"en": gen("e")}, {"eng_Latn": "en"}, {"eng_Latn": 120}, n=2, seed=0)
+    assert closed == ["e"]

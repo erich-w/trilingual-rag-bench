@@ -210,6 +210,10 @@ def sample_distractors(
                 )
             )
             st.per_lang[lang] = len(out[lang])
+        # Release the partially consumed stream (and its shuffle buffer) before the next config.
+        close = getattr(articles_by_config[cfg], "close", None)
+        if callable(close):
+            close()
         short = [lang for lang in langs if len(out[lang]) < n]
         if short:
             raise RuntimeError(
