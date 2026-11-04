@@ -87,9 +87,21 @@ class SentenceTransformerEmbedder:  # pragma: no cover - needs model weights
 
     def _pooling_mode(self) -> str | None:
         for module in self.model:
-            if type(module).__name__ == "Pooling":
-                mode = str(module.get_pooling_mode_str())
-                return {"mean": "mean", "cls": "cls"}.get(mode, mode)
+            if type(module).__name__ != "Pooling":
+                continue
+            getter = getattr(module, "get_pooling_mode_str", None)
+            if callable(getter):
+                mode = str(getter())
+            else:  # newer sentence-transformers: read the module config
+                cfg = module.get_config_dict() if hasattr(module, "get_config_dict") else {}
+                mode = str(cfg.get("pooling_mode") or "")
+                if not mode:
+                    if cfg.get("pooling_mode_cls_token"):
+                        mode = "cls"
+                    elif cfg.get("pooling_mode_mean_tokens"):
+                        mode = "mean"
+            mode = {"mean_tokens": "mean", "cls_token": "cls"}.get(mode, mode)
+            return mode or None
         return None
 
     def encode(self, texts: list[str]) -> np.ndarray:
@@ -111,8 +123,17 @@ class SentenceTransformerEmbedder:  # pragma: no cover - needs model weights
             "texts_encoded": self.n_texts,
             "texts_truncated": self.n_truncated,
             "truncation_rate": (self.n_truncated / self.n_texts) if self.n_texts else 0.0,
-            "embedding_dim": self.model.get_sentence_embedding_dimension(),
+            "embedding_dim": _embedding_dim(self.model),
         }
+
+
+def _embedding_dim(model: Any) -> int | None:  # pragma: no cover - needs model weights
+    for attr in ("get_sentence_embedding_dimension", "get_embedding_dimension"):
+        fn = getattr(model, attr, None)
+        if callable(fn):
+            dim = fn()
+            return int(dim) if dim is not None else None
+    return None
 
 
 class OpenAIEmbedder:  # pragma: no cover - network

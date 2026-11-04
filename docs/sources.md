@@ -64,3 +64,9 @@ Notes
   carry `query: ` / `passage: ` and that other models get the raw text.
 - BM25: `rank-bm25` (Apache-2.0), `jieba` (MIT) for both Chinese scripts, lowercase `\w+` for
   English and Indonesian; optional Sastrawi stemming (`PySastrawi`, MIT) for Indonesian.
+- `Alibaba-NLP/gte-multilingual-base` loads custom modelling code through `trust_remote_code`;
+  its `config.json` `auto_map` points at a separate code repository, which is not covered by the
+  weights `revision` pin unless the `auto_map` entry itself names a revision. Treat this model's
+  numbers as slightly less reproducible than the others.
+- Not done: a GitHub Pages leaderboard (stretch). The repository is private, and Pages for private
+  repositories needs a paid GitHub plan; `results/leaderboard.md` renders on GitHub directly.
