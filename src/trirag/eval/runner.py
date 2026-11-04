@@ -153,6 +153,31 @@ def save_run(result: dict[str, Any], path: Path) -> None:
         fh.write("\n")
 
 
+def merge_run_files(new_files: Sequence[Path], into: Path) -> list[Path]:
+    """Merge partial run files (some corpora only) into ``into/<system>__<mode>.json``.
+
+    Corpora from the new file replace same-named corpora in an existing file; other corpora are
+    kept. Files must agree on data fingerprint and qid order, otherwise this raises.
+    """
+    written = []
+    for f in new_files:
+        with f.open(encoding="utf-8") as fh:
+            new = json.load(fh)
+        target = into / f.name
+        if target.exists():
+            with target.open(encoding="utf-8") as fh:
+                old = json.load(fh)
+            if old.get("data_fingerprint") != new.get("data_fingerprint"):
+                raise ValueError(f"{f.name}: data fingerprint differs from the committed run")
+            if old.get("qids") != new.get("qids"):
+                raise ValueError(f"{f.name}: qid order differs from the committed run")
+            old["corpora"].update(new["corpora"])
+            new["corpora"] = old["corpora"]
+        save_run(new, target)
+        written.append(target)
+    return written
+
+
 def load_runs(results_dir: Path) -> dict[tuple[str, str], dict[str, Any]]:
     out: dict[tuple[str, str], dict[str, Any]] = {}
     for p in sorted((results_dir / "runs").glob("*__*.json")):

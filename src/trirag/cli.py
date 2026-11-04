@@ -418,6 +418,18 @@ def model_requirements(
         typer.echo(r)
 
 
+@app.command("merge-runs")
+def merge_runs(
+    files: Annotated[list[Path], typer.Argument(help="Run files from (partial) CI jobs")],
+    into: Annotated[Path, typer.Option(help="Runs directory")] = Path("results/runs"),
+) -> None:
+    """Merge partial run files into the committed ones (corpus by corpus)."""
+    from trirag.eval.runner import merge_run_files
+
+    for p in merge_run_files(files, into):
+        console.print(f"[green]merged[/] {p}")
+
+
 @app.command("merge-manifests")
 def merge_manifests(
     parts: Annotated[list[Path], typer.Argument(help="manifest.json files from parallel runs")],

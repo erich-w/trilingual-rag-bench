@@ -73,3 +73,31 @@ def test_texts_to_embed_counts(bb: BelebeleData, distractors: dict[str, list[Doc
     q, p = texts_to_embed(bb, distractors, ["easy", "hard"], corpus_names(LANGS), LANGS)
     assert len(q) == 4 * 5
     assert len(p) == 4 * 3 + 4 * 2
+
+
+def test_merge_run_files(tmp_path: Path) -> None:
+    import json
+
+    import pytest
+
+    from trirag.eval.runner import merge_run_files
+
+    committed, part = tmp_path / "runs", tmp_path / "part"
+    base = {
+        "schema": 1,
+        "system": "m",
+        "mode": "hard",
+        "qids": ["a"],
+        "pids": ["p"],
+        "data_fingerprint": "f",
+    }
+    save_run(
+        {**base, "corpora": {"mono:x": {"v": 1}, "mixed": {"v": 1}}}, committed / "m__hard.json"
+    )
+    save_run({**base, "corpora": {"mixed": {"v": 2}}}, part / "m__hard.json")
+    merge_run_files([part / "m__hard.json"], committed)
+    got = json.loads((committed / "m__hard.json").read_text())
+    assert got["corpora"] == {"mono:x": {"v": 1}, "mixed": {"v": 2}}
+    save_run({**base, "data_fingerprint": "other", "corpora": {}}, part / "m__hard.json")
+    with pytest.raises(ValueError, match="fingerprint"):
+        merge_run_files([part / "m__hard.json"], committed)

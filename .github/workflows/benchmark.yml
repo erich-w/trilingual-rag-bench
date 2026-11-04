@@ -13,6 +13,9 @@ on:
       modes:
         description: "easy,hard"
         default: "easy,hard"
+      corpus:
+        description: "'all', 'mono', 'mixed' or a comma list such as mono:eng_Latn,mono:ind_Latn"
+        default: "all"
       commit:
         description: "Commit results to the branch"
         type: boolean
@@ -56,7 +59,7 @@ jobs:
   run:
     needs: data
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 355
     # Static matrix (one job per system); the `systems` input filters it step by step
     # (a job-level `if` cannot see the matrix context).
     strategy:
@@ -91,8 +94,12 @@ jobs:
           path: |
             ~/.cache/huggingface
             .cache/trirag
-          key: bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}
-          restore-keys: bench-${{ matrix.system }}-
+          # A new key per run, restoring the newest earlier one: embeddings accumulate across
+          # runs, so a slow model can be built up corpus by corpus.
+          key: bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}-${{ github.run_id }}
+          restore-keys: |
+            bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}-
+            bench-${{ matrix.system }}-
       - name: Model-specific requirements
         if: steps.sel.outputs.run == 'true'
         run: |
@@ -103,7 +110,9 @@ jobs:
           fi
       - name: Run ${{ matrix.system }}
         if: steps.sel.outputs.run == 'true'
-        run: uv run --no-sync trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}" --yes
+        run: >-
+          uv run --no-sync trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}"
+          --corpus "${{ inputs.corpus }}" --yes
       - if: steps.sel.outputs.run == 'true'
         run: cp results/manifest.json "manifest__${{ matrix.system }}.json"
       - if: steps.sel.outputs.run == 'true'
@@ -138,7 +147,8 @@ jobs:
         run: |
           ls parts/results/runs/*.json >/dev/null 2>&1 || { echo "no run results to report"; exit 1; }
           mkdir -p results/runs
-          cp parts/results/runs/*.json results/runs/
+          # partial runs (some corpora) merge into the committed files instead of replacing them
+          uv run trirag merge-runs parts/results/runs/*.json --into results/runs
           # earlier committed systems are kept; new runs overwrite same-named ones
           PREV=""; [ -f committed_manifest.json ] && PREV=committed_manifest.json
           uv run trirag merge-manifests $PREV parts/manifest__*.json --out results/manifest.json
