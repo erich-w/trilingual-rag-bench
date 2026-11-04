@@ -112,5 +112,89 @@ def verify_hub(
     console.print("[green]models.toml agrees with the Hub[/]")
 
 
+@app.command()
+def run(
+    models: Annotated[str, typer.Option("--models", help="'all' or comma list")] = "all",
+    mode: Annotated[str, typer.Option("--mode", help="easy,hard")] = "easy,hard",
+    corpus: Annotated[
+        str, typer.Option("--corpus", help="'all', 'mixed', 'mono' or e.g. mono:zho_Hant")
+    ] = "all",
+    config: ConfigOpt = None,
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask before long runs")] = False,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Only print the plan")] = False,
+    device: Annotated[str | None, typer.Option(help="torch device (default: auto)")] = None,
+    batch_size: Annotated[int, typer.Option(help="embedding batch size")] = 32,
+    ablation: Annotated[
+        bool, typer.Option("--opencc-ablation/--no-opencc-ablation", help="Script ablation")
+    ] = True,
+    id_stem: Annotated[bool, typer.Option(help="Sastrawi stemming for Indonesian BM25")] = False,
+) -> None:
+    """Run retrieval for every system x mode x corpus x query language (cached)."""
+    from trirag.data.corpus import corpus_names
+    from trirag.data.prepare import load_benchmark
+    from trirag.eval.runner import plan_grid, run_grid
+    from trirag.retrieval.registry import load_registry, resolve_systems
+
+    settings = load_settings(config)
+    reg = load_registry(settings.models_file)
+    systems = resolve_systems(models, reg)
+    modes = [m.strip() for m in mode.split(",") if m.strip()]
+    if not set(modes) <= {"easy", "hard"}:
+        raise typer.BadParameter("--mode must be easy, hard or easy,hard")
+    all_c = corpus_names(settings.langs)
+    if corpus == "all":
+        corpora = all_c
+    elif corpus == "mono":
+        corpora = [c for c in all_c if c.startswith("mono:")]
+    else:
+        corpora = [c.strip() for c in corpus.split(",")]
+        bad = [c for c in corpora if c not in all_c]
+        if bad:
+            raise typer.BadParameter(f"unknown corpus {bad}; choose from {all_c}")
+    bench = load_benchmark(settings, need_distractors="hard" in modes)
+    plan = plan_grid(
+        systems,
+        modes,
+        corpora,
+        list(settings.langs),
+        bench.belebele,
+        bench.distractors,
+        reg,
+        settings.cache_dir,
+    )
+    n_runs = len(systems) * len(modes) * len(corpora) * len(settings.langs)
+    console.print(
+        f"[bold]plan[/] {len(systems)} systems x {len(modes)} modes x {len(corpora)} corpora x "
+        f"{len(settings.langs)} query languages = {n_runs} runs"
+    )
+    total_new, total_s = 0, 0.0
+    for name, (n_all, n_new) in plan.embed_counts.items():
+        est = plan.est_seconds[name]
+        total_new += n_new
+        total_s += est
+        console.print(f"  {name:16s} {n_all:6d} texts, {n_new:6d} not cached, ~{est / 60:5.1f} min")
+    console.print(
+        f"  total: {total_new} texts to embed, estimated ~{total_s / 60:.0f} min on CPU "
+        "(rough; GPU is much faster)"
+    )
+    if dry_run:
+        return
+    if total_s > 600 and not yes and not typer.confirm("Proceed?"):
+        raise typer.Abort()
+    run_grid(
+        settings,
+        systems,
+        modes,
+        corpora,
+        bench,
+        reg,
+        console,
+        device=device,
+        batch_size=batch_size,
+        ablation=ablation,
+        id_stem=id_stem,
+    )
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()
