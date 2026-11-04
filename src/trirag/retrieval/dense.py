@@ -128,7 +128,7 @@ class SentenceTransformerEmbedder:  # pragma: no cover - needs model weights
 
 
 def _embedding_dim(model: Any) -> int | None:  # pragma: no cover - needs model weights
-    for attr in ("get_sentence_embedding_dimension", "get_embedding_dimension"):
+    for attr in ("get_embedding_dimension", "get_sentence_embedding_dimension"):
         fn = getattr(model, attr, None)
         if callable(fn):
             dim = fn()
