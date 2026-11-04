@@ -13,3 +13,19 @@ def test_update_manifest_merges_sections(tmp_path: Path) -> None:
     assert m["data"]["belebele"]["revision"] == "abc"
     assert m["run"]["models"]["x"]["revision"] == "def"
     assert m["environment"]["data"]["packages"]["numpy"]
+
+
+def test_merge_run_sections(tmp_path: Path) -> None:
+    import pytest
+
+    from trirag.manifest import merge_run_sections
+
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    for p, name in ((a, "bm25"), (b, "e5-small")):
+        update_manifest(p, "data", {"files": {"x.jsonl": "sha"}})
+        update_manifest(p, "run", {"systems": {name: {"type": "t"}}})
+    merged = merge_run_sections([a, b], tmp_path / "m.json")
+    assert set(merged["run"]["systems"]) == {"bm25", "e5-small"}
+    update_manifest(b, "data", {"files": {"x.jsonl": "other"}})
+    with pytest.raises(ValueError, match="data section differs"):
+        merge_run_sections([a, b], tmp_path / "m.json")

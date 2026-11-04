@@ -399,5 +399,17 @@ def cs(
     console.print(f"[green]wrote[/] {out}")
 
 
+@app.command("merge-manifests")
+def merge_manifests(
+    parts: Annotated[list[Path], typer.Argument(help="manifest.json files from parallel runs")],
+    out: Annotated[Path, typer.Option(help="Merged manifest")] = Path("results/manifest.json"),
+) -> None:
+    """Merge the ``run`` sections of manifests written by parallel per-system jobs."""
+    from trirag.manifest import merge_run_sections
+
+    merged = merge_run_sections(parts, out)
+    console.print(f"[green]wrote[/] {out} ({len(merged['run']['systems'])} systems)")
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()

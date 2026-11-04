@@ -1,0 +1,125 @@
+name: Benchmark
+
+# Full Track A run on GitHub-hosted CPU runners: verify Hub facts, build the corpora, run every
+# system in parallel (one job per system), then write the report and commit results/ to the
+# branch the workflow was started on. Embeddings and model weights are cached between runs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      systems:
+        description: "JSON list of system ids"
+        default: '["bm25","e5-small","e5-base","bge-m3","minilm-l12","labse","gte-multi-base"]'
+      modes:
+        description: "easy,hard"
+        default: "easy,hard"
+      commit:
+        description: "Commit results to the branch"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UV_PYTHON: "3.12"
+  TOKENIZERS_PARALLELISM: "false"
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Verify dataset/model facts against the Hub
+        run: uv run trirag verify-hub --out docs/hub_snapshot.json
+      - name: Download and build corpora
+        run: uv run trirag data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data
+          path: |
+            data/corpus/
+            results/manifest.json
+            docs/hub_snapshot.json
+          retention-days: 7
+
+  run:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.systems) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra dense
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+      - name: Cache model weights and embeddings
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            .cache/trirag
+          key: bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}
+          restore-keys: bench-${{ matrix.system }}-
+      - name: Run ${{ matrix.system }}
+        run: uv run trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}" --yes
+      - run: cp results/manifest.json "manifest__${{ matrix.system }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ matrix.system }}
+          path: |
+            results/runs/
+            manifest__${{ matrix.system }}.json
+          retention-days: 7
+
+  report:
+    needs: run
+    if: always() && needs.run.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: run-*
+          merge-multiple: true
+          path: parts
+      - name: Merge and report
+        run: |
+          mkdir -p results/runs
+          cp parts/results/runs/*.json results/runs/
+          uv run trirag merge-manifests parts/manifest__*.json --out results/manifest.json
+          uv run trirag report --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            results/
+            docs/hub_snapshot.json
+      - name: Commit results
+        if: inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/ docs/hub_snapshot.json
+          git commit -m "results: full Track A run (${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

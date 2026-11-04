@@ -100,3 +100,28 @@ def update_manifest(path: Path, section: str, payload: dict[str, Any]) -> dict[s
         json.dump(manifest, fh, indent=2, ensure_ascii=False, sort_keys=False)
         fh.write("\n")
     return manifest
+
+
+def merge_run_sections(parts: list[Path], out: Path) -> dict[str, Any]:
+    """Combine manifests from parallel per-system jobs (same data section required)."""
+    if not parts:
+        raise ValueError("no manifests to merge")
+    base = read_manifest(parts[0])
+    systems: dict[str, Any] = {}
+    envs: dict[str, Any] = {}
+    for p in parts:
+        m = read_manifest(p)
+        if m.get("data", {}).get("files") != base.get("data", {}).get("files"):
+            raise ValueError(f"{p}: data section differs from {parts[0]}; runs used other data")
+        run = m.get("run", {})
+        systems.update(run.get("systems", {}))
+        for name in run.get("systems", {}):
+            envs[name] = m.get("environment", {}).get("run")
+    base.setdefault("run", {})["systems"] = dict(sorted(systems.items()))
+    base.setdefault("environment", {})["run_by_system"] = envs
+    base["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as fh:
+        json.dump(base, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    return base
