@@ -29,3 +29,15 @@ def test_merge_run_sections(tmp_path: Path) -> None:
     update_manifest(b, "data", {"files": {"x.jsonl": "other"}})
     with pytest.raises(ValueError, match="data section differs"):
         merge_run_sections([a, b], tmp_path / "m.json")
+
+
+def test_merge_later_wins_and_keeps_old_systems(tmp_path: Path) -> None:
+    from trirag.manifest import merge_run_sections
+
+    old, new = tmp_path / "old.json", tmp_path / "new.json"
+    update_manifest(old, "data", {"files": {"x.jsonl": "sha"}})
+    update_manifest(old, "run", {"systems": {"bm25": {"v": 1}, "gte": {"v": 1}}})
+    update_manifest(new, "data", {"files": {"x.jsonl": "sha"}})
+    update_manifest(new, "run", {"systems": {"gte": {"v": 2}}})
+    merged = merge_run_sections([old, new], tmp_path / "m.json")
+    assert merged["run"]["systems"] == {"bm25": {"v": 1}, "gte": {"v": 2}}

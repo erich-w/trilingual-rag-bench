@@ -2,8 +2,9 @@
 
 For each language variant we draw seeded random articles from Wikipedia (two seeded parquet
 shards per config, seeded row sample inside each, read in small batches), cut **one** chunk of
-roughly Belebele-passage length from each article, and keep the first ``n_distractors`` chunks. Chinese Wikipedia mixes scripts, so zh chunks are routed to
-``zho_Hant`` or ``zho_Hans`` by script detection with OpenCC. The detection only *reads* the
+roughly Belebele-passage length from each article, and keep the first ``n_distractors`` chunks.
+Chinese Wikipedia mixes scripts, so zh chunks are routed to ``zho_Hant`` or ``zho_Hans`` by
+script detection with OpenCC. The detection only *reads* the
 text: stored distractor text is exactly what Wikipedia contains. Mixed or ambiguous chunks are
 skipped (and counted in the stats).
 """

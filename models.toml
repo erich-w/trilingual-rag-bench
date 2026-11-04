@@ -12,6 +12,7 @@
 #   trust_remote_code  needed by models that ship custom modelling code
 #   license            model licence (as stated on the model card)
 #   enabled            include in `--models all`
+#   extra_requirements pip requirements installed only for this model's job (optional)
 #
 # Provenance of each value is documented in docs/sources.md. BM25 is built in (system id `bm25`).
 
@@ -100,6 +101,10 @@ trust_remote_code = true
 license = "apache-2.0"
 params_m = 305
 enabled = true
+# Its remote modelling code reads uninitialised position_ids under transformers 5.x
+# (IndexError in CI); it is run with the transformers 4 line it was written for.
+# (transformers 4 needs huggingface-hub < 1, hence the older datasets as well.)
+extra_requirements = ["transformers>=4.51,<5", "sentence-transformers>=3.4,<6", "datasets>=3.0,<4.1"]
 
 # Optional API embedding provider (off by default). Any OpenAI-compatible /embeddings endpoint.
 # [models.openai-3-small]

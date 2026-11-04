@@ -82,3 +82,12 @@ def test_snapshot_mismatches() -> None:
     }
     problems = snapshot_mismatches(reg, bad)
     assert len(problems) == 4
+
+
+def test_extra_requirements() -> None:
+    from trirag.retrieval.registry import extra_requirements
+
+    reqs = extra_requirements(ROOT / "models.toml", "gte-multi-base")
+    assert any(r.startswith("transformers") and "<5" in r for r in reqs)
+    assert extra_requirements(ROOT / "models.toml", "bm25") == []
+    assert extra_requirements(ROOT / "models.toml", "e5-small") == []

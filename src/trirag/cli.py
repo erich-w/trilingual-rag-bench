@@ -407,6 +407,17 @@ def cs(
     console.print(f"[green]wrote[/] {out}")
 
 
+@app.command("model-requirements")
+def model_requirements(
+    system: Annotated[str, typer.Argument(help="System id")], config: ConfigOpt = None
+) -> None:
+    """Print the extra pip requirements of a system (one per line; used by CI)."""
+    from trirag.retrieval.registry import extra_requirements
+
+    for r in extra_requirements(load_settings(config).models_file, system):
+        typer.echo(r)
+
+
 @app.command("merge-manifests")
 def merge_manifests(
     parts: Annotated[list[Path], typer.Argument(help="manifest.json files from parallel runs")],

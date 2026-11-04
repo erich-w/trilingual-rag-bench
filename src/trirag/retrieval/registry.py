@@ -35,6 +35,9 @@ class ModelSpec(BaseModel):
     provider: Literal["sentence-transformers", "openai"] = "sentence-transformers"
     api_base: str | None = None
     api_key_env: str | None = None
+    #: Extra pip requirements this model needs (installed per job, e.g. for remote code that
+    #: only works with an older transformers). Recorded in the manifest with actual versions.
+    extra_requirements: tuple[str, ...] = ()
 
     @field_validator("normalize")
     @classmethod
@@ -73,6 +76,14 @@ def load_registry(path: Path) -> dict[str, ModelSpec]:
             raise ValueError(f"{path}: '{BM25_ID}' is reserved for the built-in BM25 system")
         out[name] = ModelSpec(name=name, **cfg)
     return out
+
+
+def extra_requirements(path: Path, system: str) -> list[str]:
+    """Extra requirements for a system id (``<base>+<reranker>`` uses the base model's)."""
+    base = system.partition("+")[0]
+    if base == BM25_ID:
+        return []
+    return list(load_registry(path)[base].extra_requirements)
 
 
 def resolve_systems(

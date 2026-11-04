@@ -93,9 +93,17 @@ jobs:
             .cache/trirag
           key: bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}
           restore-keys: bench-${{ matrix.system }}-
+      - name: Model-specific requirements
+        if: steps.sel.outputs.run == 'true'
+        run: |
+          mapfile -t REQS < <(uv run --no-sync trirag model-requirements "${{ matrix.system }}")
+          if [ "${#REQS[@]}" -gt 0 ]; then
+            echo "installing ${REQS[*]}"
+            uv pip install "${REQS[@]}"
+          fi
       - name: Run ${{ matrix.system }}
         if: steps.sel.outputs.run == 'true'
-        run: uv run trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}" --yes
+        run: uv run --no-sync trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}" --yes
       - if: steps.sel.outputs.run == 'true'
         run: cp results/manifest.json "manifest__${{ matrix.system }}.json"
       - if: steps.sel.outputs.run == 'true'
@@ -116,6 +124,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
+      - name: Keep the committed manifest (results of earlier runs)
+        run: if [ -f results/manifest.json ]; then cp results/manifest.json committed_manifest.json; fi
       - uses: actions/download-artifact@v4
         with:
           name: data
@@ -129,7 +139,9 @@ jobs:
           ls parts/results/runs/*.json >/dev/null 2>&1 || { echo "no run results to report"; exit 1; }
           mkdir -p results/runs
           cp parts/results/runs/*.json results/runs/
-          uv run trirag merge-manifests parts/manifest__*.json --out results/manifest.json
+          # earlier committed systems are kept; new runs overwrite same-named ones
+          PREV=""; [ -f committed_manifest.json ] && PREV=committed_manifest.json
+          uv run trirag merge-manifests $PREV parts/manifest__*.json --out results/manifest.json
           uv run trirag report --out results
       - uses: actions/upload-artifact@v4
         with:
