@@ -50,7 +50,7 @@ def _heat(ax: Any, values: list[list[float | None]], langs: list[str], title: st
     labels = [LANG_LABELS[x] for x in langs]
     data = [[(v if v is not None else float("nan")) for v in row] for row in values]
     im = ax.imshow(data, cmap=CMAP, vmin=0.0, vmax=1.0)
-    ax.set_xticks(range(len(langs)), labels, fontsize=8)
+    ax.set_xticks(range(len(langs)), labels, fontsize=8, rotation=30, ha="right")
     ax.set_yticks(range(len(langs)), labels, fontsize=8)
     ax.set_xlabel("corpus language")
     ax.set_ylabel("query language")
