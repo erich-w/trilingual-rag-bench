@@ -1,0 +1,199 @@
+{
+  "rerankers": {
+    "BAAI/bge-reranker-v2-m3": {
+      "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "license": "apache-2.0"
+    }
+  },
+  "datasets": {
+    "facebook/belebele": {
+      "sha": "7899cdfa4e1e0d733fd77c848e2c273cb1d32be2",
+      "license": "cc-by-sa-4.0",
+      "n_configs": 122,
+      "configs_present": {
+        "eng_Latn": true,
+        "ind_Latn": true,
+        "zho_Hant": true,
+        "zho_Hans": true
+      },
+      "configs": {
+        "eng_Latn": {
+          "features": null,
+          "splits": {}
+        },
+        "ind_Latn": {
+          "features": null,
+          "splits": {}
+        },
+        "zho_Hant": {
+          "features": null,
+          "splits": {}
+        },
+        "zho_Hans": {
+          "features": null,
+          "splits": {}
+        }
+      }
+    },
+    "wikimedia/wikipedia": {
+      "sha": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "license": "['cc-by-sa-3.0', 'gfdl']",
+      "n_configs": 323,
+      "configs_present": {
+        "20231101.en": true,
+        "20231101.id": true,
+        "20231101.zh": true
+      },
+      "configs": {
+        "20231101.en": {
+          "features": [
+            "id",
+            "url",
+            "title",
+            "text"
+          ],
+          "splits": {
+            "train": 6407814
+          }
+        },
+        "20231101.id": {
+          "features": [
+            "id",
+            "url",
+            "title",
+            "text"
+          ],
+          "splits": {
+            "train": 665622
+          }
+        },
+        "20231101.zh": {
+          "features": [
+            "id",
+            "url",
+            "title",
+            "text"
+          ],
+          "splits": {
+            "train": 1384748
+          }
+        }
+      }
+    }
+  },
+  "models": {
+    "intfloat/multilingual-e5-small": {
+      "sha": "fd1525a9fd15316a2d503bf26ab031a61d056e98",
+      "license": "mit",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling",
+        "sentence_transformers.models.Normalize"
+      ],
+      "pooling": "mean",
+      "st_max_seq_length": 512,
+      "st_prompts": null,
+      "card_prompt_lines": [
+        "# Each input text should start with \"query: \" or \"passage: \", even for non-English texts.",
+        "# For tasks other than retrieval, you can simply use the \"query: \" prefix.",
+        "input_texts = ['query: how much protein should a female eat',",
+        "'query: 南瓜的家常做法',",
+        "\"passage: As a general guideline, the CDC's average requirement of protein for women ages 19 to 70 is 46 grams per day. But, as you can see from this chart, you'll need to increase that if you're expecting or training for a marathon. Check out the chart below to see how much protein you should be eating each day.\",",
+        "\"passage: 1.清炒南瓜丝 原料:嫩南瓜半个 调料:葱、盐、白糖、鸡精 做法: 1、南瓜用刀薄薄的削去表面一层皮,用勺子刮去瓤 2、擦成细丝(没有擦菜板就用刀慢慢切成细丝) 3、锅烧热放油,入葱花煸出香味 4、入南瓜丝快速翻炒一分钟左右,放盐、一点白糖和鸡精调味出锅 2.香葱炒南瓜 原料:南瓜1只 调料:香葱、蒜末、橄榄油、盐 做法: 1、将南瓜去皮,切成片 2、油锅8成热后,将蒜末放入爆香 3、爆香后,将南瓜片放入,翻炒 4、在翻炒的同时,可以不时地往锅里加水,但不要太多 5、放入盐,炒匀 6、南瓜差不多软和绵了之后,就可以关火 7、撒入香葱,即可出锅\"]",
+        "| [xP3](https://huggingface.co/datasets/bigscience/xP3)                                                  | (input prompt, response)              | 80M             |",
+        "'query: how much protein should a female eat',",
+        "'query: 南瓜的家常做法',",
+        "\"passage: As a general guideline, the CDC's average requirement of protein for women ages 19 to 70 i     s 46 grams per day. But, as you can see from this chart, you'll need to increase that if you're expecting or traini     ng for a marathon. Check out the chart below to see how much protein you should be eating each day.\",",
+        "\"passage: 1.清炒南瓜丝 原料:嫩南瓜半个 调料:葱、盐、白糖、鸡精 做法: 1、南瓜用刀薄薄的削去表面一层皮     ,用勺子刮去瓤 2、擦成细丝(没有擦菜板就用刀慢慢切成细丝) 3、锅烧热放油,入葱花煸出香味 4、入南瓜丝快速翻炒一分钟左右,     放盐、一点白糖和鸡精调味出锅 2.香葱炒南瓜 原料:南瓜1只 调料:香葱、蒜末、橄榄油、盐 做法: 1、将南瓜去皮,切成片 2、油     锅8成热后,将蒜末放入爆香 3、爆香后,将南瓜片放入,翻炒 4、在翻炒的同时,可以不时地往锅里加水,但不要太多 5、放入盐,炒匀      6、南瓜差不多软和绵了之后,就可以关火 7、撒入香葱,即可出锅\"",
+        "**1. Do I need to add the prefix \"query: \" and \"passage: \" to input texts?**",
+        "- Use \"query: \" and \"passage: \" correspondingly for asymmetric tasks such as passage retrieval in open QA, ad-hoc information retrieval.",
+        "- Use \"query: \" prefix for symmetric tasks such as semantic similarity, bitext mining, paraphrase retrieval.",
+        "- Use \"query: \" prefix if you want to use embeddings as features, such as linear probing classification, clustering."
+      ]
+    },
+    "intfloat/multilingual-e5-base": {
+      "sha": "d13f1b27baf31030b7fd040960d60d909913633f",
+      "license": "mit",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling",
+        "sentence_transformers.models.Normalize"
+      ],
+      "pooling": "mean",
+      "st_max_seq_length": 512,
+      "st_prompts": null,
+      "card_prompt_lines": [
+        "# Each input text should start with \"query: \" or \"passage: \", even for non-English texts.",
+        "# For tasks other than retrieval, you can simply use the \"query: \" prefix.",
+        "input_texts = ['query: how much protein should a female eat',",
+        "'query: 南瓜的家常做法',",
+        "\"passage: As a general guideline, the CDC's average requirement of protein for women ages 19 to 70 is 46 grams per day. But, as you can see from this chart, you'll need to increase that if you're expecting or training for a marathon. Check out the chart below to see how much protein you should be eating each day.\",",
+        "\"passage: 1.清炒南瓜丝 原料:嫩南瓜半个 调料:葱、盐、白糖、鸡精 做法: 1、南瓜用刀薄薄的削去表面一层皮,用勺子刮去瓤 2、擦成细丝(没有擦菜板就用刀慢慢切成细丝) 3、锅烧热放油,入葱花煸出香味 4、入南瓜丝快速翻炒一分钟左右,放盐、一点白糖和鸡精调味出锅 2.香葱炒南瓜 原料:南瓜1只 调料:香葱、蒜末、橄榄油、盐 做法: 1、将南瓜去皮,切成片 2、油锅8成热后,将蒜末放入爆香 3、爆香后,将南瓜片放入,翻炒 4、在翻炒的同时,可以不时地往锅里加水,但不要太多 5、放入盐,炒匀 6、南瓜差不多软和绵了之后,就可以关火 7、撒入香葱,即可出锅\"]",
+        "| [xP3](https://huggingface.co/datasets/bigscience/xP3)                                                  | (input prompt, response)              | 80M             |",
+        "'query: how much protein should a female eat',",
+        "'query: 南瓜的家常做法',",
+        "\"passage: As a general guideline, the CDC's average requirement of protein for women ages 19 to 70 i     s 46 grams per day. But, as you can see from this chart, you'll need to increase that if you're expecting or traini     ng for a marathon. Check out the chart below to see how much protein you should be eating each day.\",",
+        "\"passage: 1.清炒南瓜丝 原料:嫩南瓜半个 调料:葱、盐、白糖、鸡精 做法: 1、南瓜用刀薄薄的削去表面一层皮     ,用勺子刮去瓤 2、擦成细丝(没有擦菜板就用刀慢慢切成细丝) 3、锅烧热放油,入葱花煸出香味 4、入南瓜丝快速翻炒一分钟左右,     放盐、一点白糖和鸡精调味出锅 2.香葱炒南瓜 原料:南瓜1只 调料:香葱、蒜末、橄榄油、盐 做法: 1、将南瓜去皮,切成片 2、油     锅8成热后,将蒜末放入爆香 3、爆香后,将南瓜片放入,翻炒 4、在翻炒的同时,可以不时地往锅里加水,但不要太多 5、放入盐,炒匀      6、南瓜差不多软和绵了之后,就可以关火 7、撒入香葱,即可出锅\"",
+        "**1. Do I need to add the prefix \"query: \" and \"passage: \" to input texts?**",
+        "- Use \"query: \" and \"passage: \" correspondingly for asymmetric tasks such as passage retrieval in open QA, ad-hoc information retrieval.",
+        "- Use \"query: \" prefix for symmetric tasks such as semantic similarity, bitext mining, paraphrase retrieval.",
+        "- Use \"query: \" prefix if you want to use embeddings as features, such as linear probing classification, clustering."
+      ]
+    },
+    "BAAI/bge-m3": {
+      "sha": "5617a9f61b028005a4858fdac845db406aefb181",
+      "license": "mit",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling",
+        "sentence_transformers.models.Normalize"
+      ],
+      "pooling": "cls",
+      "st_max_seq_length": 8192,
+      "st_prompts": null,
+      "card_prompt_lines": [
+        "The only difference is that the BGE-M3 model no longer requires adding instructions to the queries.",
+        "archivePrefix={arXiv},"
+      ]
+    },
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+      "sha": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "license": "apache-2.0",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling"
+      ],
+      "pooling": "mean",
+      "st_max_seq_length": 128,
+      "st_prompts": null,
+      "card_prompt_lines": []
+    },
+    "sentence-transformers/LaBSE": {
+      "sha": "e34fab64a3011d2176c99545a93d5cbddc9a91b7",
+      "license": "apache-2.0",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling",
+        "sentence_transformers.models.Dense",
+        "sentence_transformers.models.Normalize"
+      ],
+      "pooling": "cls",
+      "st_max_seq_length": 256,
+      "st_prompts": null,
+      "card_prompt_lines": []
+    },
+    "Alibaba-NLP/gte-multilingual-base": {
+      "sha": "ca1791e0bcc104f6db161f27de1340241b13c5a4",
+      "license": "apache-2.0",
+      "modules": [
+        "sentence_transformers.models.Transformer",
+        "sentence_transformers.models.Pooling",
+        "sentence_transformers.models.Normalize"
+      ],
+      "pooling": "cls",
+      "st_max_seq_length": 8192,
+      "st_prompts": null,
+      "card_prompt_lines": []
+    }
+  }
+}

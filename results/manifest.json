@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "data": {
+    "belebele": {
+      "repo_id": "facebook/belebele",
+      "revision_requested": "main",
+      "revision": "7899cdfa4e1e0d733fd77c848e2c273cb1d32be2",
+      "split": "test",
+      "configs": [
+        "eng_Latn",
+        "ind_Latn",
+        "zho_Hant",
+        "zho_Hans"
+      ],
+      "rows_per_lang": {
+        "eng_Latn": 900,
+        "ind_Latn": 900,
+        "zho_Hant": 900,
+        "zho_Hans": 900
+      },
+      "alignment": {
+        "ok": true,
+        "reference_lang": "eng_Latn",
+        "n_passages": 488,
+        "n_questions": 900,
+        "answer_index_mismatch_vs_reference": {
+          "ind_Latn": 0,
+          "zho_Hant": 0,
+          "zho_Hans": 0
+        }
+      },
+      "stats": {
+        "n_passages": 488,
+        "n_questions": 900,
+        "questions_per_passage": {
+          "1": 76,
+          "2": 412
+        },
+        "passage_chars_median": {
+          "eng_Latn": 456.5,
+          "ind_Latn": 493.0,
+          "zho_Hant": 141.0,
+          "zho_Hans": 153.0
+        }
+      }
+    },
+    "seed": 20240901,
+    "wikipedia": {
+      "repo_id": "wikimedia/wikipedia",
+      "revision_requested": "main",
+      "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "configs": {
+        "eng_Latn": "20231101.en",
+        "ind_Latn": "20231101.id",
+        "zho_Hant": "20231101.zh",
+        "zho_Hans": "20231101.zh"
+      },
+      "n_distractors": 5000,
+      "candidate_factor": 4,
+      "shards": {
+        "20231101.en": {
+          "files": [
+            "20231101.en/train-00019-of-00041.parquet",
+            "20231101.en/train-00026-of-00041.parquet"
+          ],
+          "rows_per_file": {
+            "20231101.en/train-00019-of-00041.parquet": 156288,
+            "20231101.en/train-00026-of-00041.parquet": 156288
+          },
+          "candidates": 20000
+        },
+        "20231101.id": {
+          "files": [
+            "20231101.id/train-00000-of-00003.parquet",
+            "20231101.id/train-00001-of-00003.parquet"
+          ],
+          "rows_per_file": {
+            "20231101.id/train-00000-of-00003.parquet": 221874,
+            "20231101.id/train-00001-of-00003.parquet": 221874
+          },
+          "candidates": 20000
+        },
+        "20231101.zh": {
+          "files": [
+            "20231101.zh/train-00003-of-00006.parquet",
+            "20231101.zh/train-00005-of-00006.parquet"
+          ],
+          "rows_per_file": {
+            "20231101.zh/train-00003-of-00006.parquet": 230791,
+            "20231101.zh/train-00005-of-00006.parquet": 230791
+          },
+          "candidates": 40000
+        }
+      },
+      "target_chars": {
+        "eng_Latn": 456,
+        "ind_Latn": 493,
+        "zho_Hant": 141,
+        "zho_Hans": 153
+      },
+      "script_purity": 0.95,
+      "script_min_specific": 5,
+      "sampling": {
+        "20231101.en": {
+          "articles_read": 8015,
+          "no_chunk": 3015,
+          "script_skipped": 0,
+          "per_lang": {
+            "eng_Latn": 5000
+          }
+        },
+        "20231101.id": {
+          "articles_read": 8259,
+          "no_chunk": 3259,
+          "script_skipped": 0,
+          "per_lang": {
+            "ind_Latn": 5000
+          }
+        },
+        "20231101.zh": {
+          "articles_read": 21967,
+          "no_chunk": 6744,
+          "script_skipped": 4412,
+          "per_lang": {
+            "zho_Hant": 5000,
+            "zho_Hans": 5000
+          }
+        }
+      },
+      "chunk_chars_median": {
+        "eng_Latn": 514,
+        "ind_Latn": 483,
+        "zho_Hant": 136,
+        "zho_Hans": 154
+      }
+    },
+    "files": {
+      "belebele_passages.jsonl": "e62ae748b4ae2b7d8be34bce9cd2735bb2e00f916344ea6811bb419e89f6e862",
+      "belebele_questions.jsonl": "0425ddad19ff34941373d6410b9f07dfd45c5239d7109dd81440c5d366157a2c",
+      "distractors.jsonl": "fa6c179134d2eafd8d18af4a7ed5ce0d3f31e83aaeec4f5ba3ce0889aebeb7bb"
+    }
+  },
+  "environment": {
+    "data": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+      "packages": {
+        "trilingual-rag-bench": "0.1.0",
+        "datasets": "5.1.0",
+        "huggingface-hub": "2.4.0",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "rank-bm25": "0.2.2",
+        "jieba": "0.42.1",
+        "opencc": "1.4.2",
+        "matplotlib": "3.11.2",
+        "pydantic": "2.14.2",
+        "typer": "0.27.3",
+        "sentence-transformers": null,
+        "transformers": null,
+        "torch": null,
+        "PySastrawi": null
+      }
+    },
+    "run": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+      "packages": {
+        "trilingual-rag-bench": "0.1.0",
+        "datasets": "5.1.0",
+        "huggingface-hub": "2.4.0",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "rank-bm25": "0.2.2",
+        "jieba": "0.42.1",
+        "opencc": "1.4.2",
+        "matplotlib": "3.11.2",
+        "pydantic": "2.14.2",
+        "typer": "0.27.3",
+        "sentence-transformers": "6.2.0",
+        "transformers": "5.22.1",
+        "torch": "2.15.0",
+        "PySastrawi": null
+      }
+    },
+    "run_by_system": {
+      "bm25": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      },
+      "e5-base": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      },
+      "e5-small": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      },
+      "labse": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      },
+      "minilm-l12": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      }
+    },
+    "report": {
+      "python": "3.12.3",
+      "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+      "packages": {
+        "trilingual-rag-bench": "0.1.0",
+        "datasets": "5.1.0",
+        "huggingface-hub": "2.4.0",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "rank-bm25": "0.2.2",
+        "jieba": "0.42.1",
+        "opencc": "1.4.2",
+        "matplotlib": "3.11.2",
+        "pydantic": "2.14.2",
+        "typer": "0.27.3",
+        "sentence-transformers": null,
+        "transformers": null,
+        "torch": null,
+        "PySastrawi": null
+      }
+    }
+  },
+  "updated_at": "2026-11-04T22:20:54+00:00",
+  "run": {
+    "data_fingerprint": "1e1690b56f4978f1",
+    "modes": [
+      "easy",
+      "hard"
+    ],
+    "corpora": [
+      "mono:eng_Latn",
+      "mono:ind_Latn",
+      "mono:zho_Hant",
+      "mono:zho_Hans",
+      "mixed"
+    ],
+    "query_langs": [
+      "eng_Latn",
+      "ind_Latn",
+      "zho_Hant",
+      "zho_Hans"
+    ],
+    "opencc_ablation": true,
+    "tie_breaking": "pessimistic (ties count against the gold document)",
+    "systems": {
+      "bm25": {
+        "type": "bm25",
+        "k1": 1.5,
+        "b": 0.75,
+        "tokenizers": {
+          "zh": "jieba (accurate mode, HMM)",
+          "en/id": "lowercase \\w+"
+        },
+        "id_stem": false,
+        "elapsed_s": 14.7
+      },
+      "e5-base": {
+        "type": "dense",
+        "name": "e5-base",
+        "hf_id": "intfloat/multilingual-e5-base",
+        "revision": "d13f1b27baf31030b7fd040960d60d909913633f",
+        "query_prefix": "query: ",
+        "passage_prefix": "passage: ",
+        "max_length": 512,
+        "pooling": "mean",
+        "normalize": true,
+        "trust_remote_code": false,
+        "license": "mit",
+        "params_m": 278,
+        "enabled": true,
+        "provider": "sentence-transformers",
+        "api_base": null,
+        "api_key_env": null,
+        "embedder": {
+          "texts_encoded": 26898,
+          "texts_truncated": 0,
+          "truncation_rate": 0.0,
+          "embedding_dim": 768
+        },
+        "cache": {
+          "hits": 60085,
+          "misses": 26898
+        },
+        "elapsed_s": 5565.7
+      },
+      "e5-small": {
+        "type": "dense",
+        "name": "e5-small",
+        "hf_id": "intfloat/multilingual-e5-small",
+        "revision": "fd1525a9fd15316a2d503bf26ab031a61d056e98",
+        "query_prefix": "query: ",
+        "passage_prefix": "passage: ",
+        "max_length": 512,
+        "pooling": "mean",
+        "normalize": true,
+        "trust_remote_code": false,
+        "license": "mit",
+        "params_m": 118,
+        "enabled": true,
+        "provider": "sentence-transformers",
+        "api_base": null,
+        "api_key_env": null,
+        "embedder": {
+          "texts_encoded": 26898,
+          "texts_truncated": 0,
+          "truncation_rate": 0.0,
+          "embedding_dim": 384
+        },
+        "cache": {
+          "hits": 60085,
+          "misses": 26898
+        },
+        "elapsed_s": 1603.1
+      },
+      "labse": {
+        "type": "dense",
+        "name": "labse",
+        "hf_id": "sentence-transformers/LaBSE",
+        "revision": "e34fab64a3011d2176c99545a93d5cbddc9a91b7",
+        "query_prefix": "",
+        "passage_prefix": "",
+        "max_length": 256,
+        "pooling": "cls",
+        "normalize": true,
+        "trust_remote_code": false,
+        "license": "apache-2.0",
+        "params_m": 471,
+        "enabled": true,
+        "provider": "sentence-transformers",
+        "api_base": null,
+        "api_key_env": null,
+        "embedder": {
+          "texts_encoded": 26898,
+          "texts_truncated": 35,
+          "truncation_rate": 0.0013012119860212655,
+          "embedding_dim": 768
+        },
+        "cache": {
+          "hits": 60085,
+          "misses": 26898
+        },
+        "elapsed_s": 6678.4
+      },
+      "minilm-l12": {
+        "type": "dense",
+        "name": "minilm-l12",
+        "hf_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "query_prefix": "",
+        "passage_prefix": "",
+        "max_length": 128,
+        "pooling": "mean",
+        "normalize": true,
+        "trust_remote_code": false,
+        "license": "apache-2.0",
+        "params_m": 118,
+        "enabled": true,
+        "provider": "sentence-transformers",
+        "api_base": null,
+        "api_key_env": null,
+        "embedder": {
+          "texts_encoded": 26898,
+          "texts_truncated": 7609,
+          "truncation_rate": 0.2828834857610231,
+          "embedding_dim": 384
+        },
+        "cache": {
+          "hits": 60085,
+          "misses": 26898
+        },
+        "elapsed_s": 1217.5
+      }
+    }
+  },
+  "report": {
+    "out": "results",
+    "files": [
+      "results/heatmaps/bm25__easy.png",
+      "results/heatmaps/bm25__hard.png",
+      "results/heatmaps/e5-base__easy.png",
+      "results/heatmaps/e5-base__hard.png",
+      "results/heatmaps/e5-small__easy.png",
+      "results/heatmaps/e5-small__hard.png",
+      "results/heatmaps/grid__easy.png",
+      "results/heatmaps/grid__hard.png",
+      "results/heatmaps/labse__easy.png",
+      "results/heatmaps/labse__hard.png",
+      "results/heatmaps/minilm-l12__easy.png",
+      "results/heatmaps/minilm-l12__hard.png",
+      "results/language_gap__easy.png",
+      "results/language_gap__hard.png",
+      "results/language_preference__e5-base__easy.png",
+      "results/language_preference__e5-base__hard.png",
+      "results/leaderboard.md",
+      "results/results.json"
+    ],
+    "primary_metric": "ndcg@10",
+    "systems": [
+      "bm25",
+      "e5-base",
+      "e5-small",
+      "labse",
+      "minilm-l12"
+    ],
+    "modes": [
+      "easy",
+      "hard"
+    ]
+  }
+}
