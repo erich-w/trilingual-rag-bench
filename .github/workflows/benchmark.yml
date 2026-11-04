@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
     inputs:
       systems:
-        description: "JSON list of system ids"
-        default: '["bm25","e5-small","e5-base","bge-m3","minilm-l12","labse","gte-multi-base"]'
+        description: "Comma-separated system ids to run, or 'all'"
+        default: "all"
       modes:
         description: "easy,hard"
         default: "easy,hard"
@@ -55,18 +55,35 @@ jobs:
     needs: data
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    # Static matrix (one job per system); the `systems` input filters it step by step
+    # (a job-level `if` cannot see the matrix context).
     strategy:
       fail-fast: false
       matrix:
-        system: ${{ fromJSON(inputs.systems) }}
+        system: [bm25, e5-small, e5-base, bge-m3, minilm-l12, labse, gte-multi-base]
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - run: uv sync --locked --extra dense
-      - uses: actions/download-artifact@v4
+      - id: sel
+        env:
+          SELECTED: ${{ inputs.systems }}
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          if [ "$SELECTED" = "all" ] || [[ ",${SELECTED// /}," == *",$SYSTEM,"* ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "$SYSTEM not selected"
+          fi
+      - if: steps.sel.outputs.run == 'true'
+        uses: actions/checkout@v4
+      - if: steps.sel.outputs.run == 'true'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.sel.outputs.run == 'true'
+        run: uv sync --locked --extra dense
+      - if: steps.sel.outputs.run == 'true'
+        uses: actions/download-artifact@v4
         with:
           name: data
       - name: Cache model weights and embeddings
+        if: steps.sel.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -75,9 +92,12 @@ jobs:
           key: bench-${{ matrix.system }}-${{ hashFiles('models.toml', 'data/corpus/*.jsonl') }}
           restore-keys: bench-${{ matrix.system }}-
       - name: Run ${{ matrix.system }}
+        if: steps.sel.outputs.run == 'true'
         run: uv run trirag run --models "${{ matrix.system }}" --mode "${{ inputs.modes }}" --yes
-      - run: cp results/manifest.json "manifest__${{ matrix.system }}.json"
-      - uses: actions/upload-artifact@v4
+      - if: steps.sel.outputs.run == 'true'
+        run: cp results/manifest.json "manifest__${{ matrix.system }}.json"
+      - if: steps.sel.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: run-${{ matrix.system }}
           path: |
@@ -104,6 +124,7 @@ jobs:
           path: parts
       - name: Merge and report
         run: |
+          ls parts/results/runs/*.json >/dev/null 2>&1 || { echo "no run results to report"; exit 1; }
           mkdir -p results/runs
           cp parts/results/runs/*.json results/runs/
           uv run trirag merge-manifests parts/manifest__*.json --out results/manifest.json
