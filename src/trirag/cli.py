@@ -300,5 +300,98 @@ def rag(
     console.print(f"[green]wrote[/] {out_dir / (slug + '.md')}")
 
 
+@app.command("cs-template")
+def cs_template(
+    n: Annotated[int, typer.Option(help="Questions to sample")] = 60,
+    out: Annotated[Path, typer.Option(help="Worksheet path (local, not committed)")] = Path(
+        "data/code_switched_worksheet.jsonl"
+    ),
+    config: ConfigOpt = None,
+) -> None:
+    """Export a seeded worksheet of questions for writing Track C code-switched queries."""
+    import json as _json
+
+    from trirag.data.belebele import load_belebele_local
+    from trirag.data.code_switched import worksheet
+
+    settings = load_settings(config)
+    bb = load_belebele_local(settings.corpus_dir, settings.langs)
+    rows = worksheet(bb, n, settings.seed)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as fh:
+        for r in rows:
+            fh.write(_json.dumps(r, ensure_ascii=False) + "\n")
+    console.print(f"[green]wrote[/] {out} ({len(rows)} questions)")
+
+
+@app.command()
+def cs(
+    models: Annotated[str, typer.Option("--models")] = "all",
+    mode: Annotated[str, typer.Option(help="easy | hard")] = "hard",
+    path: Annotated[Path, typer.Option(help="Code-switched queries")] = Path(
+        "data/code_switched.jsonl"
+    ),
+    include_unverified: Annotated[
+        bool, typer.Option(help="Also use rows with verified=false (labelled in the output)")
+    ] = False,
+    config: ConfigOpt = None,
+    device: Annotated[str | None, typer.Option()] = None,
+) -> None:
+    """Track C: evaluate code-switched queries on mono:* and mixed corpora."""
+    import json as _json
+
+    from trirag.data.code_switched import load_code_switched, select
+    from trirag.data.prepare import load_benchmark
+    from trirag.eval.cs import evaluate_code_switched, render_cs_markdown
+    from trirag.eval.runner import Retriever
+    from trirag.retrieval.bm25 import BM25Retriever
+    from trirag.retrieval.cache import EmbeddingCache
+    from trirag.retrieval.dense import DenseRetriever
+    from trirag.retrieval.registry import (
+        default_embedder_factory,
+        load_registry,
+        resolve_systems,
+    )
+
+    settings = load_settings(config)
+    bench = load_benchmark(settings, need_distractors=mode == "hard")
+    queries = select(load_code_switched(path, bench.belebele), include_unverified)
+    if not queries:
+        console.print(
+            f"[yellow]no usable queries in {path}[/] (verified rows only unless "
+            "--include-unverified); see docs/track_c.md"
+        )
+        raise typer.Exit(code=1)
+    reg = load_registry(settings.models_file)
+    factory = default_embedder_factory(device)
+    results = []
+    for name in resolve_systems(models, reg):
+        if name == "bm25":
+            r: Retriever = BM25Retriever()
+        else:
+            r = DenseRetriever(
+                reg[name], factory(reg[name]), EmbeddingCache(settings.cache_dir / f"{name}.sqlite")
+            )
+        results.append(
+            evaluate_code_switched(
+                r,
+                queries,
+                bench.belebele,
+                bench.distractors,
+                mode,
+                settings.primary_metric,
+                settings.stats.n_bootstrap,
+                settings.seed,
+            )
+        )
+    out = settings.results_dir / "code_switched"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"results__{mode}.json").write_text(
+        _json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    (out / f"results__{mode}.md").write_text(render_cs_markdown(results), encoding="utf-8")
+    console.print(f"[green]wrote[/] {out}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()
