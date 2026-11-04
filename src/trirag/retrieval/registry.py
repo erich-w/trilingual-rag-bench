@@ -75,12 +75,22 @@ def load_registry(path: Path) -> dict[str, ModelSpec]:
     return out
 
 
-def resolve_systems(selection: str, registry: dict[str, ModelSpec]) -> list[str]:
-    """Parse ``--models``: ``all`` (BM25 + enabled models) or a comma list of system ids."""
+def resolve_systems(
+    selection: str, registry: dict[str, ModelSpec], rerankers: Sequence[str] = ()
+) -> list[str]:
+    """Parse ``--models``: ``all`` (BM25 + enabled models) or a comma list of system ids.
+
+    ``<base>+<reranker>`` selects a reranked system (never part of ``all``).
+    """
     if selection.strip() == "all":
         return [BM25_ID] + [n for n, s in registry.items() if s.enabled]
     names = [x.strip() for x in selection.split(",") if x.strip()]
-    unknown = [n for n in names if n != BM25_ID and n not in registry]
+
+    def ok(n: str) -> bool:
+        base, _, rr = n.partition("+")
+        return (base == BM25_ID or base in registry) and (not rr or rr in rerankers)
+
+    unknown = [n for n in names if not ok(n)]
     if unknown:
         known = [BM25_ID, *registry]
         raise ValueError(f"unknown system(s) {unknown}; configured: {known}")

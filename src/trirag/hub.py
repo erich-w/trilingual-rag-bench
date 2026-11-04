@@ -101,9 +101,24 @@ def model_facts(spec: ModelSpec) -> dict[str, Any]:  # pragma: no cover - networ
     return out
 
 
-def snapshot(settings: Settings, registry: dict[str, ModelSpec]) -> dict[str, Any]:
-    """Collect all facts (network)."""  # pragma: no cover
+def reranker_facts(hf_id: str, revision: str) -> dict[str, Any]:  # pragma: no cover
+    from huggingface_hub import HfApi
+
+    try:
+        info = HfApi().model_info(hf_id, revision=revision)
+    except Exception as e:
+        return {"error": repr(e)}
+    return {"sha": str(info.sha), "license": _card_license(info)}
+
+
+def snapshot(
+    settings: Settings, registry: dict[str, ModelSpec], rerankers: dict[str, Any] | None = None
+) -> dict[str, Any]:  # pragma: no cover - network
+    """Collect all facts (network)."""
     return {
+        "rerankers": {
+            r.hf_id: reranker_facts(r.hf_id, r.revision) for r in (rerankers or {}).values()
+        },
         "datasets": {
             settings.belebele.repo_id: dataset_facts(
                 settings.belebele.repo_id, settings.belebele.revision, settings.langs

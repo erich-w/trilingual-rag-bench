@@ -213,6 +213,7 @@ def plan_grid(
     distractors: dict[str, list[Doc]] | None,
     registry: dict[str, Any],
     cache_dir: Path,
+    rerankers: dict[str, Any] | None = None,
 ) -> GridPlan:
     from trirag.retrieval.cache import EmbeddingCache, namespace_key, text_key
 
@@ -220,13 +221,14 @@ def plan_grid(
     counts: dict[str, tuple[int, int]] = {}
     est: dict[str, float] = {}
     for name in systems:
-        if name == "bm25":
+        base = name.partition("+")[0]
+        if base == "bm25":
             continue
-        spec = registry[name]
+        spec = registry[base]
         texts = [spec.query_prefix + q for q in queries] + [
             spec.passage_prefix + p for p in passages
         ]
-        cache = EmbeddingCache(cache_dir / f"{name}.sqlite")
+        cache = EmbeddingCache(cache_dir / f"{base}.sqlite")
         ns = namespace_key(spec.namespace())
         keys = list(dict.fromkeys(text_key(t) for t in texts))
         cached = len(cache.get_many(ns, keys))
@@ -236,6 +238,11 @@ def plan_grid(
         if spec.max_length <= 128:
             rate *= 2.0
         est[name] = counts[name][1] / rate
+        rr = name.partition("+")[2]
+        if rr and rerankers and rr in rerankers:
+            rspec = rerankers[rr]
+            n_pairs = len(modes) * len(corpora) * len(query_langs) * len(bb.qids) * rspec.top_k
+            est[name] += n_pairs / (CPU_THROUGHPUT_K / float(rspec.params_m or 300) / 2.0)
     return GridPlan(list(systems), list(modes), list(corpora), list(query_langs), counts, est)
 
 
@@ -252,12 +259,11 @@ def run_grid(
     ablation: bool = True,
     id_stem: bool = False,
     embedder_factory: Callable[[Any], Any] | None = None,
+    pair_scorer_factory: Callable[[Any], Any] | None = None,
 ) -> dict[str, Any]:
     """Run and save every (system, mode); update the manifest ``run`` section."""
     from trirag.manifest import read_manifest, update_manifest
-    from trirag.retrieval.bm25 import BM25Retriever
-    from trirag.retrieval.cache import EmbeddingCache
-    from trirag.retrieval.dense import DenseRetriever
+    from trirag.retrieval.factory import build_retriever, load_rerankers
     from trirag.retrieval.registry import default_embedder_factory
 
     factory = embedder_factory or default_embedder_factory(device=device, batch_size=batch_size)
@@ -272,26 +278,21 @@ def run_grid(
         "tie_breaking": "pessimistic (ties count against the gold document)",
         "systems": dict(previous),
     }
+    rerankers = load_rerankers(settings.models_file)
     for name in systems:
         t0 = time.perf_counter()
-        info: dict[str, Any]
-        retriever: Retriever
-        cache = None
-        if name == "bm25":
-            retriever = BM25Retriever(id_stem=id_stem)
-            info = {
-                "type": "bm25",
-                "k1": 1.5,
-                "b": 0.75,
-                "tokenizers": {"zh": "jieba (accurate mode, HMM)", "en/id": "lowercase \\w+"},
-                "id_stem": id_stem,
-            }
-        else:
-            spec = registry[name]
-            cache = EmbeddingCache(settings.cache_dir / f"{name}.sqlite")
-            embedder = factory(spec)
-            retriever = DenseRetriever(spec, embedder, cache)
-            info = {"type": "dense", **spec.model_dump()}
+        built = build_retriever(
+            name,
+            registry,
+            rerankers,
+            settings.cache_dir,
+            factory,
+            id_stem=id_stem,
+            pair_scorer_factory=pair_scorer_factory,
+            device=device,
+        )
+        retriever: Retriever = built.retriever
+        info = built.info
         for mode in modes:
             dis = bench.distractors if mode == "hard" else None
             res = run_system_mode(
@@ -316,12 +317,16 @@ def run_grid(
                     res["corpora"] = old["corpora"]
             save_run(res, path)
             console.print(f"[green]saved[/] {path}")
+        dense = getattr(retriever, "base", retriever)
+        cache = getattr(dense, "cache", None)
         if cache is not None:
-            emb = getattr(retriever, "embedder", None)
-            info_fn = getattr(emb, "info", None)
+            info_fn = getattr(getattr(dense, "embedder", None), "info", None)
             info["embedder"] = info_fn() if callable(info_fn) else {}
-            info["cache"] = {"hits": cache.hits, "misses": cache.misses, "path": str(cache.path)}
-            cache.close()
+            info["cache"] = {"hits": cache.hits, "misses": cache.misses}
+        pc = getattr(retriever, "cache", None) if dense is not retriever else None
+        if pc is not None:
+            info["rerank_cache"] = {"hits": pc.hits, "misses": pc.misses}
+        built.close()
         info["elapsed_s"] = round(time.perf_counter() - t0, 1)
         section["systems"][name] = info
         update_manifest(settings.manifest_path, "run", section)

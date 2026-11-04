@@ -112,3 +112,13 @@ enabled = true
 # pooling = "api"
 # license = "proprietary"
 # enabled = false
+
+# Stretch: cross-encoder rerankers, used as `<base>+<reranker>` (e.g. bge-m3+bge-reranker-v2-m3).
+# Not part of `--models all` (slow on CPU); run explicitly, ideally on the mixed corpus only.
+[rerankers.bge-reranker-v2-m3]
+hf_id = "BAAI/bge-reranker-v2-m3"
+revision = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+max_length = 512
+top_k = 20
+license = "apache-2.0"
+params_m = 568

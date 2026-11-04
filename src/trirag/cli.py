@@ -92,15 +92,21 @@ def verify_hub(
     import json
 
     from trirag.hub import snapshot
+    from trirag.retrieval.factory import load_rerankers
     from trirag.retrieval.registry import load_registry, snapshot_mismatches
 
     settings = load_settings(config)
     reg = load_registry(settings.models_file)
-    snap = snapshot(settings, reg)
+    rerankers = load_rerankers(settings.models_file)
+    snap = snapshot(settings, reg, rerankers)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     console.print(f"[green]wrote[/] {out}")
     problems = snapshot_mismatches(reg, snap)
+    for r in rerankers.values():
+        f = snap["rerankers"].get(r.hf_id, {})
+        if f.get("error") or f.get("sha") != r.revision:
+            problems.append(f"reranker {r.name}: {f.get('error') or f.get('sha')} != {r.revision}")
     for ds, facts in snap["datasets"].items():
         missing = [c for c, ok in facts.get("configs_present", {}).items() if not ok]
         if missing:
@@ -133,11 +139,13 @@ def run(
     from trirag.data.corpus import corpus_names
     from trirag.data.prepare import load_benchmark
     from trirag.eval.runner import plan_grid, run_grid
+    from trirag.retrieval.factory import load_rerankers
     from trirag.retrieval.registry import load_registry, resolve_systems
 
     settings = load_settings(config)
     reg = load_registry(settings.models_file)
-    systems = resolve_systems(models, reg)
+    rerankers = load_rerankers(settings.models_file)
+    systems = resolve_systems(models, reg, list(rerankers))
     modes = [m.strip() for m in mode.split(",") if m.strip()]
     if not set(modes) <= {"easy", "hard"}:
         raise typer.BadParameter("--mode must be easy, hard or easy,hard")
@@ -161,6 +169,7 @@ def run(
         bench.distractors,
         reg,
         settings.cache_dir,
+        rerankers,
     )
     n_runs = len(systems) * len(modes) * len(corpora) * len(settings.langs)
     console.print(
@@ -238,9 +247,7 @@ def rag(
         summarize_track_b,
     )
     from trirag.rag.llm import make_llm
-    from trirag.retrieval.bm25 import BM25Retriever
-    from trirag.retrieval.cache import EmbeddingCache
-    from trirag.retrieval.dense import DenseRetriever
+    from trirag.retrieval.factory import build_retriever, load_rerankers
     from trirag.retrieval.registry import default_embedder_factory, load_registry
 
     settings = load_settings(config)
@@ -252,12 +259,15 @@ def rag(
         res = _json.loads(res_path.read_text(encoding="utf-8"))
         retriever = res["analyses"]["leaderboard"][mode][0]["system"]
     reg = load_registry(settings.models_file)
-    if retriever == "bm25":
-        score = BM25Retriever().score
-    else:
-        spec = reg[retriever]
-        cache = EmbeddingCache(settings.cache_dir / f"{retriever}.sqlite")
-        score = DenseRetriever(spec, default_embedder_factory(device)(spec), cache).score
+    built = build_retriever(
+        retriever,
+        reg,
+        load_rerankers(settings.models_file),
+        settings.cache_dir,
+        default_embedder_factory(device),
+        device=device,
+    )
+    score = built.retriever.score
     qids = sample_qids(bench.belebele.qids, limit, settings.seed)
     n_calls = len(qids) * len(settings.langs) * 4
     console.print(
@@ -344,9 +354,7 @@ def cs(
     from trirag.data.prepare import load_benchmark
     from trirag.eval.cs import evaluate_code_switched, render_cs_markdown
     from trirag.eval.runner import Retriever
-    from trirag.retrieval.bm25 import BM25Retriever
-    from trirag.retrieval.cache import EmbeddingCache
-    from trirag.retrieval.dense import DenseRetriever
+    from trirag.retrieval.factory import build_retriever, load_rerankers
     from trirag.retrieval.registry import (
         default_embedder_factory,
         load_registry,
@@ -363,15 +371,13 @@ def cs(
         )
         raise typer.Exit(code=1)
     reg = load_registry(settings.models_file)
+    rerankers = load_rerankers(settings.models_file)
     factory = default_embedder_factory(device)
     results = []
-    for name in resolve_systems(models, reg):
-        if name == "bm25":
-            r: Retriever = BM25Retriever()
-        else:
-            r = DenseRetriever(
-                reg[name], factory(reg[name]), EmbeddingCache(settings.cache_dir / f"{name}.sqlite")
-            )
+    for name in resolve_systems(models, reg, list(rerankers)):
+        r: Retriever = build_retriever(
+            name, reg, rerankers, settings.cache_dir, factory, device=device
+        ).retriever
         results.append(
             evaluate_code_switched(
                 r,
