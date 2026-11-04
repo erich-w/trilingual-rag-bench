@@ -50,7 +50,7 @@ exits non-zero on any disagreement in revision, licence, pooling or sentence-tra
 
 | system | Hub id | revision | prompts (query / passage) | pooling | max_length used | licence |
 |---|---|---|---|---|---|---|
-| e5-small | `intfloat/multilingual-e5-small` | `fd1525a9` | `query: ` / `passage: ` (card: "add `query: ` and `passage: ` … otherwise performance degrades") | mean | 512 | MIT |
+| e5-small | `intfloat/multilingual-e5-small` | `fd1525a9` | `query: ` / `passage: ` (mteb `model_prompts`; the model card asks for these prefixes) | mean | 512 | MIT |
 | e5-base | `intfloat/multilingual-e5-base` | `d13f1b27` | `query: ` / `passage: ` | mean | 512 | MIT |
 | bge-m3 | `BAAI/bge-m3` | `5617a9f6` | none (mteb `use_instructions=False`; card: no instruction needed for retrieval) | CLS (dense output) | 512 (supports 8192) | MIT |
 | minilm-l12 | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | `e8f8c211` | none | mean | 128 (ST default; truncation reported) | Apache-2.0 |

@@ -196,5 +196,19 @@ def run(
     )
 
 
+@app.command()
+def report(
+    out: Annotated[Path, typer.Option("--out", help="Output directory")] = Path("results"),
+    config: ConfigOpt = None,
+) -> None:
+    """Write leaderboard.md, results.json and heatmaps from the stored runs."""
+    from trirag.report.build import build_report
+
+    settings = load_settings(config)
+    written = build_report(settings, out)
+    for p in sorted(set(written.values())):
+        console.print(f"[green]wrote[/] {p}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()
