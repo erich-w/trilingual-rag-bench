@@ -86,14 +86,16 @@ class SentenceTransformerEmbedder:  # pragma: no cover - needs model weights
         self.n_truncated = 0
 
     def _pooling_mode(self) -> str | None:
-        for module in self.model:
+        modules: list[Any] = list(self.model)
+        for module in modules:
             if type(module).__name__ != "Pooling":
                 continue
             getter = getattr(module, "get_pooling_mode_str", None)
             if callable(getter):
                 mode = str(getter())
             else:  # newer sentence-transformers: read the module config
-                cfg = module.get_config_dict() if hasattr(module, "get_config_dict") else {}
+                cfg_fn = getattr(module, "get_config_dict", None)
+                cfg: dict[str, Any] = cfg_fn() if callable(cfg_fn) else {}
                 mode = str(cfg.get("pooling_mode") or "")
                 if not mode:
                     if cfg.get("pooling_mode_cls_token"):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -43,6 +45,12 @@ def data(
     settings = load_settings(config)
     prepare_data(settings, console, with_distractors=not easy_only)
     console.print(f"[green]wrote[/] {settings.corpus_dir} and {settings.manifest_path}")
+    # Streaming `datasets` readers can leave background threads behind that crash the
+    # interpreter at shutdown (PyGILState_Release, exit 134) after all files are written.
+    # Everything is flushed and closed at this point, so exit without interpreter teardown.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 @app.command()

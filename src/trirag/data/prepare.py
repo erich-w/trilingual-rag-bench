@@ -115,6 +115,9 @@ def prepare_data(
             ),
             max_articles=wcfg.max_articles,
         )
+        # Close the partially consumed streams now, so their reader threads do not linger.
+        for stream in streams.values():
+            stream.close()
         path = out_dir / DISTRACTORS_FILE
         save_distractors(docs, path)
         section["wikipedia"] = {

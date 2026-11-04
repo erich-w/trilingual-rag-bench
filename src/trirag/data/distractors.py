@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import re
 import zlib
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -221,7 +221,7 @@ def sample_distractors(
 
 def stream_wikipedia(
     repo_id: str, config: str, revision: str, seed: int, buffer_size: int
-) -> Iterator[Article]:  # pragma: no cover - network
+) -> Generator[Article, None, None]:  # pragma: no cover - network
     from datasets import load_dataset
 
     ds = load_dataset(repo_id, config, split="train", streaming=True, revision=revision)
