@@ -24,6 +24,8 @@ dependencies = [
 [project.optional-dependencies]
 # Dense embedding models (pulls in torch). Not needed for tests.
 dense = ["sentence-transformers>=3.0"]
+# Track B with Claude (official SDK). Ollama / OpenAI-compatible endpoints need nothing extra.
+rag = ["anthropic>=1.0"]
 # Optional Indonesian stemming for BM25 (SPEC §4 option).
 id-stem = ["PySastrawi>=1.2.0"]
 
@@ -56,7 +58,7 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["tomli", "rank_bm25.*", "jieba.*", "opencc.*", "Sastrawi.*", "sentence_transformers.*", "datasets.*", "scipy.*", "matplotlib.*", "torch.*", "transformers.*"]
+module = ["tomli", "rank_bm25.*", "jieba.*", "opencc.*", "Sastrawi.*", "sentence_transformers.*", "datasets.*", "scipy.*", "matplotlib.*", "torch.*", "transformers.*", "anthropic.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

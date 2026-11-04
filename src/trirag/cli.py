@@ -210,5 +210,95 @@ def report(
         console.print(f"[green]wrote[/] {p}")
 
 
+@app.command()
+def rag(
+    llm: Annotated[str, typer.Option("--llm", help="ollama:<m> | openai:<m> | anthropic:<m>")],
+    retriever: Annotated[
+        str | None, typer.Option(help="System for the retrieved conditions (default: best)")
+    ] = None,
+    mode: Annotated[str, typer.Option(help="Corpus mode for retrieval")] = "hard",
+    k: Annotated[int, typer.Option(help="Passages in the retrieved condition")] = 3,
+    limit: Annotated[
+        int | None, typer.Option(help="Questions per language (seeded sample; default all)")
+    ] = None,
+    config: ConfigOpt = None,
+    yes: Annotated[bool, typer.Option("--yes", "-y")] = False,
+    device: Annotated[str | None, typer.Option()] = None,
+) -> None:
+    """Track B: closed-book vs oracle vs retrieved-passage answering."""
+    import json as _json
+
+    from trirag.data.prepare import load_benchmark
+    from trirag.manifest import update_manifest
+    from trirag.rag.answer import (
+        render_markdown,
+        run_track_b,
+        sample_qids,
+        save,
+        summarize_track_b,
+    )
+    from trirag.rag.llm import make_llm
+    from trirag.retrieval.bm25 import BM25Retriever
+    from trirag.retrieval.cache import EmbeddingCache
+    from trirag.retrieval.dense import DenseRetriever
+    from trirag.retrieval.registry import default_embedder_factory, load_registry
+
+    settings = load_settings(config)
+    bench = load_benchmark(settings, need_distractors=mode == "hard")
+    if retriever is None:
+        res_path = settings.results_dir / "results.json"
+        if not res_path.exists():
+            raise typer.BadParameter("no results.json yet; pass --retriever or run `report`")
+        res = _json.loads(res_path.read_text(encoding="utf-8"))
+        retriever = res["analyses"]["leaderboard"][mode][0]["system"]
+    reg = load_registry(settings.models_file)
+    if retriever == "bm25":
+        score = BM25Retriever().score
+    else:
+        spec = reg[retriever]
+        cache = EmbeddingCache(settings.cache_dir / f"{retriever}.sqlite")
+        score = DenseRetriever(spec, default_embedder_factory(device)(spec), cache).score
+    qids = sample_qids(bench.belebele.qids, limit, settings.seed)
+    n_calls = len(qids) * len(settings.langs) * 4
+    console.print(
+        f"[bold]Track B[/] {llm}, retriever {retriever}, {len(qids)} questions x "
+        f"{len(settings.langs)} languages x 4 conditions = {n_calls} LLM calls (cached)"
+    )
+    if n_calls > 500 and not yes and not typer.confirm("Proceed?"):
+        raise typer.Abort()
+    client = make_llm(llm, settings.cache_dir / "llm.sqlite")
+    out = run_track_b(
+        bench.belebele,
+        bench.distractors,
+        client,
+        score,
+        retriever,
+        mode,
+        k,
+        qids,
+        settings.langs,
+        log=lambda s: console.print(f"  [dim]{s}[/]"),
+    )
+    summary = summarize_track_b(out, settings.stats.n_bootstrap, settings.seed, settings.stats.ci)
+    slug = llm.replace(":", "_").replace("/", "_")
+    out_dir = settings.results_dir / "rag"
+    save({**out, "summary": summary}, out_dir / f"{slug}.json")
+    (out_dir / f"{slug}.md").write_text(render_markdown(summary, out), encoding="utf-8")
+    update_manifest(
+        settings.manifest_path,
+        "rag",
+        {
+            "llm": llm,
+            "retriever": retriever,
+            "mode": mode,
+            "k": k,
+            "n_questions": len(qids),
+            "llm_calls": client.calls,
+            "cache_hits": client.hits,
+        },
+    )
+    console.print(f"[green]wrote[/] {out_dir / (slug + '.md')}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()
