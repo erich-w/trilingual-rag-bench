@@ -130,7 +130,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # The branch tip, not the dispatch commit: results committed by an earlier run (which may
+      # have finished after this one was dispatched) must be merged, not overwritten.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - name: Keep the committed manifest (results of earlier runs)
