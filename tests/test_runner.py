@@ -101,3 +101,36 @@ def test_merge_run_files(tmp_path: Path) -> None:
     save_run({**base, "data_fingerprint": "other", "corpora": {}}, part / "m__hard.json")
     with pytest.raises(ValueError, match="fingerprint"):
         merge_run_files([part / "m__hard.json"], committed)
+
+
+def test_analyses_tolerate_partial_runs(
+    tmp_path: Path, bb: BelebeleData, distractors: dict[str, list[Doc]]
+) -> None:
+    """A system with only some corpora (staged runs) must not break the report."""
+    results = tmp_path / "results"
+    full = BM25Retriever()
+    for mode in ("easy", "hard"):
+        save_run(
+            run_system_mode(full, mode, bb, distractors, corpus_names(LANGS), LANGS),
+            run_path(results, "bm25", mode),
+        )
+    stub = DenseRetriever(SPEC, StubEmbedder(), EmbeddingCache(tmp_path / "c"))
+    save_run(
+        run_system_mode(stub, "easy", bb, distractors, corpus_names(LANGS), LANGS),
+        run_path(results, "stub", "easy"),
+    )
+    partial = run_system_mode(
+        stub, "hard", bb, distractors, ["mono:eng_Latn", "mono:ind_Latn"], LANGS
+    )
+    save_run(partial, run_path(results, "stub", "hard"))
+    out = run_all(load_runs(results), Settings(stats=StatsSettings(n_bootstrap=50)))
+    row = next(r for r in out["leaderboard"]["hard"] if r["system"] == "stub")
+    assert row["mono"] is None
+    assert set(row["mono_by_lang"]) == {"eng_Latn", "ind_Latn"}
+    sg = out["script_gap"]["stub"]["hard"]
+    assert "monolingual" not in sg  # needs the Chinese corpora, which this run lacks
+    assert "as_query[c=en]" in sg  # Hant vs Hans queries on the English corpus: available
+
+    from trirag.report.markdown import render
+
+    assert "stub" in render(out, {}, {})

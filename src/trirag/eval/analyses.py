@@ -223,15 +223,34 @@ def script_gap(ctx: _Ctx, metric: str) -> dict[str, dict[str, dict[str, Any]]]:
                 continue
             res: dict[str, Any] = {}
 
-            def v(c: str, q: str, sys_: str = system, mode_: str = mode) -> np.ndarray:
-                return ctx.vec(sys_, mode_, f"mono:{c}", q, metric)
+            def cmp(
+                a: tuple[str, str], b: tuple[str, str], sys_: str = system, mode_: str = mode
+            ) -> dict[str, Any] | None:
+                """Paired diff of (corpus, query) a minus b; None if a run is missing."""
+                if not (
+                    ctx.has(sys_, mode_, f"mono:{a[0]}", a[1])
+                    and ctx.has(sys_, mode_, f"mono:{b[0]}", b[1])
+                ):
+                    return None
+                return ctx.pdiff(
+                    ctx.vec(sys_, mode_, f"mono:{a[0]}", a[1], metric),
+                    ctx.vec(sys_, mode_, f"mono:{b[0]}", b[1], metric),
+                )
 
-            res["monolingual"] = ctx.pdiff(v(t, t), v(s, s))
+            pairs: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
+                "monolingual": ((t, t), (s, s)),
+            }
             for o in others:
-                res[f"as_corpus[q={LANG_LABELS[o]}]"] = ctx.pdiff(v(t, o), v(s, o))
-                res[f"as_query[c={LANG_LABELS[o]}]"] = ctx.pdiff(v(o, t), v(o, s))
-            res["cross_script[Hant→Hans vs Hans→Hans]"] = ctx.pdiff(v(s, t), v(s, s))
-            res["cross_script[Hans→Hant vs Hant→Hant]"] = ctx.pdiff(v(t, s), v(t, t))
+                pairs[f"as_corpus[q={LANG_LABELS[o]}]"] = ((t, o), (s, o))
+                pairs[f"as_query[c={LANG_LABELS[o]}]"] = ((o, t), (o, s))
+            pairs["cross_script[Hant→Hans vs Hans→Hans]"] = ((s, t), (s, s))
+            pairs["cross_script[Hans→Hant vs Hant→Hant]"] = ((t, s), (t, t))
+            for key, (a, b) in pairs.items():
+                d = cmp(a, b)
+                if d is not None:
+                    res[key] = d
+            if not res:
+                continue
             out[system][mode] = res
     return out
 
