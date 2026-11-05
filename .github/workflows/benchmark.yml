@@ -77,6 +77,12 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "$SYSTEM not selected"
           fi
+      - name: Free disk space (model weights + embedding cache + its tarball need room)
+        if: steps.sel.outputs.run == 'true'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
       - if: steps.sel.outputs.run == 'true'
         uses: actions/checkout@v4
       - if: steps.sel.outputs.run == 'true'
