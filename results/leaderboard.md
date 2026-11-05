@@ -263,6 +263,7 @@ Sorted by monolingual ndcg@10 (mean over 4 languages). Cross-lingual = mean over
 | 4 | `bm25` | 0.795 [0.774, 0.815] | 0.122 [0.109, 0.136] | 0.778 [0.756, 0.799] | 0.771 [0.749, 0.792] | 0.713 | 0.874 |
 | 5 | `minilm-l12` | 0.723 [0.698, 0.748] | 0.674 [0.647, 0.699] | 0.695 [0.666, 0.721] | 0.495 [0.474, 0.516] | 0.615 | 0.833 |
 | 6 | `labse` | 0.651 [0.624, 0.677] | 0.581 [0.554, 0.608] | 0.612 [0.583, 0.641] | 0.446 [0.422, 0.470] | 0.522 | 0.784 |
+| 7 | `bge-m3` | – | – | – | – | – | – |
 
 ### Monolingual ndcg@10 per language — hard
 
@@ -274,11 +275,13 @@ Sorted by monolingual ndcg@10 (mean over 4 languages). Cross-lingual = mean over
 | `bm25` | 0.784 [0.756, 0.812] | 0.800 [0.772, 0.825] | 0.754 [0.727, 0.781] | 0.842 [0.818, 0.865] |
 | `minilm-l12` | 0.783 [0.756, 0.809] | 0.712 [0.682, 0.741] | 0.693 [0.662, 0.721] | 0.706 [0.677, 0.734] |
 | `labse` | 0.672 [0.642, 0.701] | 0.568 [0.535, 0.601] | 0.683 [0.654, 0.711] | 0.681 [0.651, 0.709] |
+| `bge-m3` | 0.931 [0.915, 0.945] | 0.910 [0.891, 0.927] | – | – |
 
 ### Language gap vs English — hard (ndcg@10, mono L→L minus en→en)
 
 | system | id − en | zh-Hant − en | zh-Hans − en |
 |---|---|---|---|
+| `bge-m3` | -0.022 [-0.033, -0.010] * (-2.3%) | – | – |
 | `bm25` | +0.016 [-0.009, +0.039] (+2.0%) | -0.030 [-0.059, -0.002] * (-3.8%) | +0.059 [+0.034, +0.084] * (+7.5%) |
 | `e5-base` | -0.033 [-0.046, -0.021] * (-3.5%) | -0.039 [-0.053, -0.026] * (-4.1%) | -0.033 [-0.046, -0.020] * (-3.5%) |
 | `e5-small` | -0.052 [-0.069, -0.036] * (-5.7%) | -0.048 [-0.063, -0.032] * (-5.2%) | -0.028 [-0.042, -0.014] * (-3.0%) |
@@ -288,14 +291,15 @@ Sorted by monolingual ndcg@10 (mean over 4 languages). Cross-lingual = mean over
 
 ### Script gap (zh-Hant − zh-Hans) — hard (ndcg@10)
 
-| system | monolingual | as_corpus[q=en] | as_query[c=en] | as_corpus[q=id] | as_query[c=id] | cross_script[Hant→Hans vs Hans→Hans] | cross_script[Hans→Hant vs Hant→Hant] |
-|---|---|---|---|---|---|---|---|
-| `bm25` | -0.088 [-0.115, -0.063] * | -0.027 [-0.040, -0.015] * | -0.016 [-0.029, -0.005] * | -0.047 [-0.067, -0.026] * | -0.013 [-0.025, -0.002] * | -0.494 [-0.529, -0.459] * | -0.412 [-0.446, -0.374] * |
-| `e5-base` | -0.006 [-0.020, +0.007] | -0.011 [-0.028, +0.006] | -0.023 [-0.042, -0.005] * | -0.002 [-0.019, +0.015] | +0.015 [-0.003, +0.033] | -0.034 [-0.048, -0.020] * | -0.036 [-0.052, -0.021] * |
-| `e5-small` | -0.020 [-0.035, -0.005] * | -0.001 [-0.023, +0.020] | -0.019 [-0.040, +0.003] | -0.024 [-0.047, -0.001] * | +0.083 [+0.062, +0.104] * | -0.082 [-0.101, -0.065] * | -0.090 [-0.112, -0.069] * |
-| `gte-multi-base` | -0.045 [-0.061, -0.030] * | -0.019 [-0.036, -0.001] * | -0.068 [-0.086, -0.049] * | -0.006 [-0.022, +0.010] | -0.036 [-0.053, -0.019] * | -0.042 [-0.055, -0.029] * | +0.006 [-0.010, +0.022] |
-| `labse` | +0.002 [-0.016, +0.022] | -0.021 [-0.041, +0.001] | +0.003 [-0.013, +0.019] | -0.029 [-0.050, -0.007] * | -0.011 [-0.028, +0.005] | -0.015 [-0.030, +0.001] | -0.035 [-0.050, -0.019] * |
-| `minilm-l12` | -0.013 [-0.034, +0.008] | -0.017 [-0.034, -0.000] * | -0.010 [-0.028, +0.006] | -0.019 [-0.037, -0.001] * | -0.011 [-0.027, +0.005] | -0.036 [-0.054, -0.019] * | -0.017 [-0.034, -0.001] * |
+| system | as_query[c=en] | as_query[c=id] |
+|---|---|---|
+| `bge-m3` | -0.003 [-0.016, +0.009] | -0.000 [-0.015, +0.015] |
+| `bm25` | -0.016 [-0.029, -0.005] * | -0.013 [-0.025, -0.002] * |
+| `e5-base` | -0.023 [-0.042, -0.005] * | +0.015 [-0.003, +0.033] |
+| `e5-small` | -0.019 [-0.040, +0.003] | +0.083 [+0.062, +0.104] * |
+| `gte-multi-base` | -0.068 [-0.086, -0.049] * | -0.036 [-0.053, -0.019] * |
+| `labse` | +0.003 [-0.013, +0.019] | -0.011 [-0.028, +0.005] |
+| `minilm-l12` | -0.010 [-0.028, +0.006] | -0.011 [-0.027, +0.005] |
 
 ### Language preference in the mixed corpus — hard
 
@@ -358,6 +362,24 @@ Among queries whose passage is found in the top 10 (any language), the share who
 ### Cross-lingual matrices — hard
 
 ![cross-lingual heatmaps](heatmaps/grid__hard.png)
+
+**bge-m3** (ndcg@10, rows = query language, columns = corpus language, n = 900)
+
+|  | en | id | zh-Hant | zh-Hans |
+|---|---|---|---|---|
+| q=en | **0.931** | 0.880 | – | – |
+| q=id | 0.883 | **0.910** | – | – |
+| q=zh-Hant | 0.841 | 0.823 | – | – |
+| q=zh-Hans | 0.844 | 0.823 | – | – |
+
+Cross-lingual drop = monolingual(q→q) − cross-lingual(q→c), paired by qid:
+
+|  | en | id | zh-Hant | zh-Hans |
+|---|---|---|---|---|
+| q=en | – | +0.051 [+0.038, +0.066] * | – | – |
+| q=id | +0.026 [+0.013, +0.040] * | – | – | – |
+| q=zh-Hant | – | – | – | – |
+| q=zh-Hans | – | – | – | – |
 
 **bm25** (ndcg@10, rows = query language, columns = corpus language, n = 900)
 
@@ -469,44 +491,46 @@ Cross-lingual drop = monolingual(q→q) − cross-lingual(q→c), paired by qid:
 
 ## Easy vs hard (easy − hard, ndcg@10)
 
-| system | mono[en] | mono[id] | mono[zh-Hant] | mono[zh-Hans] | mixed[any] | mixed[same] |
-|---|---|---|---|---|---|---|
-| `bm25` | +0.074 [+0.061, +0.087] * | +0.075 [+0.063, +0.089] * | +0.054 [+0.043, +0.065] * | +0.041 [+0.031, +0.052] * | +0.058 [+0.051, +0.065] * | +0.057 [+0.050, +0.063] * |
-| `e5-base` | +0.016 [+0.011, +0.022] * | +0.031 [+0.024, +0.039] * | +0.025 [+0.018, +0.032] * | +0.032 [+0.024, +0.040] * | +0.026 [+0.021, +0.031] * | +0.025 [+0.020, +0.030] * |
-| `e5-small` | +0.029 [+0.021, +0.037] * | +0.047 [+0.039, +0.057] * | +0.037 [+0.029, +0.045] * | +0.034 [+0.026, +0.043] * | +0.037 [+0.031, +0.043] * | +0.037 [+0.031, +0.042] * |
-| `gte-multi-base` | +0.034 [+0.025, +0.044] * | +0.052 [+0.042, +0.062] * | +0.043 [+0.034, +0.053] * | +0.030 [+0.023, +0.037] * | +0.037 [+0.030, +0.043] * | +0.031 [+0.026, +0.037] * |
-| `labse` | +0.114 [+0.100, +0.129] * | +0.155 [+0.138, +0.172] * | +0.098 [+0.085, +0.112] * | +0.102 [+0.088, +0.116] * | +0.127 [+0.114, +0.139] * | +0.101 [+0.092, +0.111] * |
-| `minilm-l12` | +0.076 [+0.064, +0.088] * | +0.090 [+0.076, +0.104] * | +0.120 [+0.104, +0.135] * | +0.116 [+0.101, +0.132] * | +0.114 [+0.101, +0.128] * | +0.085 [+0.076, +0.095] * |
+| system | mono[en] | mono[id] |
+|---|---|---|
+| `bge-m3` | +0.024 [+0.018, +0.031] * | +0.029 [+0.022, +0.036] * |
+| `bm25` | +0.074 [+0.061, +0.087] * | +0.075 [+0.063, +0.089] * |
+| `e5-base` | +0.016 [+0.011, +0.022] * | +0.031 [+0.024, +0.039] * |
+| `e5-small` | +0.029 [+0.021, +0.037] * | +0.047 [+0.039, +0.057] * |
+| `gte-multi-base` | +0.034 [+0.025, +0.044] * | +0.052 [+0.042, +0.062] * |
+| `labse` | +0.114 [+0.100, +0.129] * | +0.155 [+0.138, +0.172] * |
+| `minilm-l12` | +0.076 [+0.064, +0.088] * | +0.090 [+0.076, +0.104] * |
 
 ## McNemar tests (declared family, Holm-corrected)
 
 | family | comparison | R@k (a vs b) | discordant a/b | p | p (Holm) | reject at 0.05 |
 |---|---|---|---|---|---|---|
+| F1 language gap | bge-m3: id vs en | 0.854 vs 0.882 | 30/55 | 8.84e-03 | 8.84e-02 | no |
 | F1 language gap | bm25: id vs en | 0.717 vs 0.713 | 97/94 | 8.85e-01 | 1.00e+00 | no |
-| F1 language gap | bm25: zh-Hant vs en | 0.647 vs 0.713 | 97/157 | 2.01e-04 | 2.41e-03 | yes |
-| F1 language gap | bm25: zh-Hans vs en | 0.774 vs 0.713 | 126/71 | 1.09e-04 | 1.52e-03 | yes |
-| F2 script gap | bm25: zh-Hant vs zh-Hans | 0.647 vs 0.774 | 57/172 | 1.34e-14 | 3.75e-13 | yes |
-| F1 language gap | e5-base: id vs en | 0.853 vs 0.897 | 26/65 | 5.31e-05 | 8.50e-04 | yes |
-| F1 language gap | e5-base: zh-Hant vs en | 0.851 vs 0.897 | 30/71 | 5.53e-05 | 8.50e-04 | yes |
-| F1 language gap | e5-base: zh-Hans vs en | 0.854 vs 0.897 | 31/69 | 1.83e-04 | 2.38e-03 | yes |
+| F1 language gap | bm25: zh-Hant vs en | 0.647 vs 0.713 | 97/157 | 2.01e-04 | 2.61e-03 | yes |
+| F1 language gap | bm25: zh-Hans vs en | 0.774 vs 0.713 | 126/71 | 1.09e-04 | 1.63e-03 | yes |
+| F2 script gap | bm25: zh-Hant vs zh-Hans | 0.647 vs 0.774 | 57/172 | 1.34e-14 | 3.89e-13 | yes |
+| F1 language gap | e5-base: id vs en | 0.853 vs 0.897 | 26/65 | 5.31e-05 | 9.03e-04 | yes |
+| F1 language gap | e5-base: zh-Hant vs en | 0.851 vs 0.897 | 30/71 | 5.53e-05 | 9.03e-04 | yes |
+| F1 language gap | e5-base: zh-Hans vs en | 0.854 vs 0.897 | 31/69 | 1.83e-04 | 2.56e-03 | yes |
 | F2 script gap | e5-base: zh-Hant vs zh-Hans | 0.851 vs 0.854 | 48/51 | 8.41e-01 | 1.00e+00 | no |
-| F1 language gap | e5-small: id vs en | 0.793 vs 0.864 | 37/101 | 4.75e-08 | 9.50e-07 | yes |
-| F1 language gap | e5-small: zh-Hant vs en | 0.807 vs 0.864 | 36/88 | 3.39e-06 | 5.77e-05 | yes |
-| F1 language gap | e5-small: zh-Hans vs en | 0.830 vs 0.864 | 36/67 | 2.93e-03 | 2.93e-02 | yes |
+| F1 language gap | e5-small: id vs en | 0.793 vs 0.864 | 37/101 | 4.75e-08 | 9.98e-07 | yes |
+| F1 language gap | e5-small: zh-Hant vs en | 0.807 vs 0.864 | 36/88 | 3.39e-06 | 6.11e-05 | yes |
+| F1 language gap | e5-small: zh-Hans vs en | 0.830 vs 0.864 | 36/67 | 2.93e-03 | 3.22e-02 | yes |
 | F2 script gap | e5-small: zh-Hant vs zh-Hans | 0.807 vs 0.830 | 50/71 | 6.86e-02 | 6.17e-01 | no |
-| F1 language gap | gte-multi-base: id vs en | 0.771 vs 0.857 | 35/112 | 1.37e-10 | 3.41e-09 | yes |
-| F1 language gap | gte-multi-base: zh-Hant vs en | 0.774 vs 0.857 | 39/113 | 1.52e-09 | 3.65e-08 | yes |
+| F1 language gap | gte-multi-base: id vs en | 0.771 vs 0.857 | 35/112 | 1.37e-10 | 3.55e-09 | yes |
+| F1 language gap | gte-multi-base: zh-Hant vs en | 0.774 vs 0.857 | 39/113 | 1.52e-09 | 3.80e-08 | yes |
 | F1 language gap | gte-multi-base: zh-Hans vs en | 0.837 vs 0.857 | 49/67 | 1.14e-01 | 9.13e-01 | no |
-| F2 script gap | gte-multi-base: zh-Hant vs zh-Hans | 0.774 vs 0.837 | 33/89 | 4.04e-07 | 7.27e-06 | yes |
-| F1 language gap | labse: id vs en | 0.436 vs 0.554 | 49/156 | 3.36e-14 | 9.08e-13 | yes |
+| F2 script gap | gte-multi-base: zh-Hant vs zh-Hans | 0.774 vs 0.837 | 33/89 | 4.04e-07 | 7.68e-06 | yes |
+| F1 language gap | labse: id vs en | 0.436 vs 0.554 | 49/156 | 3.36e-14 | 9.42e-13 | yes |
 | F1 language gap | labse: zh-Hant vs en | 0.550 vs 0.554 | 101/105 | 8.34e-01 | 1.00e+00 | no |
 | F1 language gap | labse: zh-Hans vs en | 0.549 vs 0.554 | 99/104 | 7.79e-01 | 1.00e+00 | no |
 | F2 script gap | labse: zh-Hant vs zh-Hans | 0.550 vs 0.549 | 87/86 | 1.00e+00 | 1.00e+00 | no |
-| F1 language gap | minilm-l12: id vs en | 0.604 vs 0.689 | 52/128 | 1.40e-08 | 3.07e-07 | yes |
-| F1 language gap | minilm-l12: zh-Hant vs en | 0.574 vs 0.689 | 62/165 | 5.56e-12 | 1.45e-10 | yes |
-| F1 language gap | minilm-l12: zh-Hans vs en | 0.593 vs 0.689 | 66/152 | 5.48e-09 | 1.26e-07 | yes |
+| F1 language gap | minilm-l12: id vs en | 0.604 vs 0.689 | 52/128 | 1.40e-08 | 3.21e-07 | yes |
+| F1 language gap | minilm-l12: zh-Hant vs en | 0.574 vs 0.689 | 62/165 | 5.56e-12 | 1.50e-10 | yes |
+| F1 language gap | minilm-l12: zh-Hans vs en | 0.593 vs 0.689 | 66/152 | 5.48e-09 | 1.32e-07 | yes |
 | F2 script gap | minilm-l12: zh-Hant vs zh-Hans | 0.574 vs 0.593 | 71/88 | 2.04e-01 | 1.00e+00 | no |
-| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=en) | 0.897 vs 0.863 | 50/20 | 4.40e-04 | 4.84e-03 | yes |
-| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=id) | 0.850 vs 0.788 | 79/23 | 2.28e-08 | 4.79e-07 | yes |
+| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=en) | 0.897 vs 0.863 | 50/20 | 4.40e-04 | 5.28e-03 | yes |
+| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=id) | 0.850 vs 0.788 | 79/23 | 2.28e-08 | 5.02e-07 | yes |
 | F3 model gap | e5-base vs e5-small (mixed, same-lang, q=zh-Hant) | 0.778 vs 0.771 | 71/65 | 6.68e-01 | 1.00e+00 | no |
-| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=zh-Hans) | 0.703 vs 0.784 | 53/126 | 4.87e-08 | 9.50e-07 | yes |
+| F3 model gap | e5-base vs e5-small (mixed, same-lang, q=zh-Hans) | 0.703 vs 0.784 | 53/126 | 4.87e-08 | 9.98e-07 | yes |

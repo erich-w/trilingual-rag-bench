@@ -190,6 +190,30 @@
       }
     },
     "run_by_system": {
+      "bge-m3": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "e6e18881bc4c8a5136bce92dd3db708d653eb596",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "5.1.0",
+          "huggingface-hub": "2.4.0",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "6.2.0",
+          "transformers": "5.22.1",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
+      },
       "bm25": {
         "python": "3.12.3",
         "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
@@ -333,30 +357,6 @@
           "torch": "2.15.0",
           "PySastrawi": null
         }
-      },
-      "bge-m3": {
-        "python": "3.12.3",
-        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
-        "machine": "x86_64",
-        "processor": "x86_64",
-        "git_commit": "e6e18881bc4c8a5136bce92dd3db708d653eb596",
-        "packages": {
-          "trilingual-rag-bench": "0.1.0",
-          "datasets": "5.1.0",
-          "huggingface-hub": "2.4.0",
-          "numpy": "2.5.4",
-          "scipy": "1.18.1",
-          "rank-bm25": "0.2.2",
-          "jieba": "0.42.1",
-          "opencc": "1.4.2",
-          "matplotlib": "3.11.2",
-          "pydantic": "2.14.2",
-          "typer": "0.27.3",
-          "sentence-transformers": "6.2.0",
-          "transformers": "5.22.1",
-          "torch": "2.15.0",
-          "PySastrawi": null
-        }
       }
     },
     "report": {
@@ -364,7 +364,7 @@
       "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
       "machine": "x86_64",
       "processor": "x86_64",
-      "git_commit": "75be9f1a5e7271d58e0ea91693ca54db9f5b555c",
+      "git_commit": "50ef83f464932ee61fc57cb28b24db2c4bea1a1c",
       "packages": {
         "trilingual-rag-bench": "0.1.0",
         "datasets": "5.1.0",
@@ -384,7 +384,7 @@
       }
     }
   },
-  "updated_at": "2026-11-05T01:23:45+00:00",
+  "updated_at": "2026-11-05T03:56:32+00:00",
   "run": {
     "data_fingerprint": "1e1690b56f4978f1",
     "modes": [
@@ -426,16 +426,16 @@
         "api_key_env": null,
         "extra_requirements": [],
         "embedder": {
-          "texts_encoded": 7323,
+          "texts_encoded": 9591,
           "texts_truncated": 0,
           "truncation_rate": 0.0,
           "embedding_dim": 1024
         },
         "cache": {
-          "hits": 16381,
-          "misses": 7323
+          "hits": 8176,
+          "misses": 9591
         },
-        "elapsed_s": 2649.2
+        "elapsed_s": 8777.5
       },
       "bm25": {
         "type": "bm25",
@@ -604,6 +604,7 @@
     "out": "results",
     "files": [
       "results/heatmaps/bge-m3__easy.png",
+      "results/heatmaps/bge-m3__hard.png",
       "results/heatmaps/bm25__easy.png",
       "results/heatmaps/bm25__hard.png",
       "results/heatmaps/e5-base__easy.png",
