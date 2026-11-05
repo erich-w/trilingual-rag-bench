@@ -8,37 +8,38 @@ knowledge base? Measured on parallel Belebele data, with paired statistics.
 ## Key findings
 
 Hard mode (Belebele passages + 5,000 Wikipedia distractors per language), nDCG@10,
-n = 900 questions (488 passages) per language, 95% passage-cluster bootstrap CIs, paired by
-question. **Partial: 6 of 7 systems;** `bge-m3` is still running (see [Status](#status)).
+n = 900 questions (488 passages) per language, 95% passage-cluster bootstrap CIs, all
+comparisons paired by question.
 
-1. **The best monolingual model is not the best cross-lingual one.** e5-base leads within a
-   language (0.916 [0.901, 0.930]); gte-multi-base leads across languages (0.827 [0.808, 0.845]
-   averaged over the 12 query≠corpus pairs, +0.044 [+0.031, +0.058] over e5-base). BM25 falls
-   from 0.795 monolingual to 0.122 cross-lingual. e5-base's hardest pairs are Chinese queries
-   against the Indonesian corpus (0.65 / 0.63, vs 0.90 / 0.91 monolingual).
-2. **Indonesian and Chinese trail English for every dense model.** Monolingual gap vs English,
-   e5-base: id −0.033 [−0.046, −0.021], zh-Hant −0.039 [−0.053, −0.026], zh-Hans −0.033
-   [−0.046, −0.020]; gte-multi-base: id −0.067 [−0.087, −0.049], zh-Hant −0.061 [−0.080, −0.042];
-   MiniLM −0.070 to −0.090. LaBSE is the exception for Chinese (≈ English) but has the largest
-   Indonesian gap, −0.104 [−0.128, −0.080].
-3. **In a mixed-language corpus, language-agnostic retrieval and same-language retrieval pull
-   apart.** Among queries whose passage is in the top 10, e5-base ranks the query-language
-   version first for 100% (en) and 99.5% (id) of them, and the same-script version for 91%
-   (zh-Hant) / 83% (zh-Hans); uniform would be 25%. gte-multi-base does so for only 63% (en) and
-   54% (id), so its same-language-hit score is 0.120 [0.107, 0.132] below e5-base although its
-   any-language score is close. MiniLM: 40–45%. LaBSE ranks the *Indonesian* version first for
-   60% of English queries.
-4. **Script matters most to BM25.** BM25 (jieba) is worse on Traditional than Simplified
-   (−0.088 [−0.115, −0.063]) and nearly fails across scripts (zh-Hant queries on the zh-Hans
-   corpus: −0.494 vs native queries); OpenCC conversion of the queries recovers +0.350
-   [+0.315, +0.382]. Among dense models the Hant−Hans gap is small for e5-base (−0.006
-   [−0.020, +0.007]), LaBSE and MiniLM, but clear for gte-multi-base (−0.045 [−0.061, −0.030]).
-5. **Distractors hurt weak models most.** Going from easy to hard costs e5-base 0.016–0.032
-   nDCG@10 per language, gte-multi-base 0.030–0.052, BM25 0.04–0.08, MiniLM 0.08–0.12 and
+1. **The best monolingual models are not equally good across languages.** e5-base and bge-m3
+   tie within a language (0.916 vs 0.915; difference −0.000 [−0.008, +0.008]). Across languages
+   (mean of the 12 query≠corpus pairs) bge-m3 scores 0.848 [0.829, 0.866]: +0.066 [+0.054, +0.077]
+   over e5-base and +0.022 [+0.008, +0.035] over gte-multi-base. BM25 falls from 0.795
+   monolingual to 0.122 cross-lingual.
+2. **Indonesian and Chinese trail English for every dense model; bge-m3 has the smallest gap.**
+   Monolingual gap vs English: bge-m3 −0.018 to −0.024 (all CIs exclude 0); e5-base −0.033 to
+   −0.039; gte-multi-base id −0.067 [−0.087, −0.049], zh-Hant −0.061 [−0.080, −0.042]; MiniLM
+   −0.070 to −0.090. LaBSE matches English in Chinese but has the largest Indonesian gap,
+   −0.104 [−0.128, −0.080].
+3. **In a mixed-language corpus, cross-lingual strength costs same-language precision.** Among
+   queries whose passage is in the top 10, e5-base ranks the query-language version first for
+   100% (en) / 99.5% (id) / 91% (zh-Hant) / 83% (zh-Hans) of them (uniform would be 25%);
+   bge-m3 for 79% / 66% / 68% / 87%; gte-multi-base for 63% / 54% / 98% / 83%. Same-language-hit
+   nDCG@10 is therefore 0.085 [0.074, 0.096] lower for bge-m3 and 0.120 [0.107, 0.132] lower for
+   gte-multi-base than for e5-base. LaBSE ranks the *Indonesian* version first for 60% of English
+   queries.
+4. **Script matters to BM25, hardly to the dense models.** BM25 (jieba) is worse on Traditional
+   than Simplified (−0.088 [−0.115, −0.063]) and nearly fails across scripts (zh-Hant queries on the
+   zh-Hans corpus: −0.494 vs native queries); converting the queries with OpenCC recovers +0.350
+   [+0.315, +0.382]. Monolingual Hant−Hans for bge-m3 is +0.007 [−0.005, +0.018] and for e5-base
+   −0.006 [−0.020, +0.007], and OpenCC conversion does not help them; gte-multi-base is the
+   exception (−0.045 [−0.061, −0.030]).
+5. **Distractors hurt weak models most.** Easy → hard costs e5-base 0.016–0.032 nDCG@10 per
+   language, bge-m3 0.024–0.032, gte-multi-base 0.030–0.052, BM25 0.04–0.08, MiniLM 0.08–0.12 and
    LaBSE 0.10–0.16.
 
-Easy-mode numbers, per-language tables, cross-lingual drops, language preference and the McNemar
-family are in [`results/leaderboard.md`](results/leaderboard.md).
+Easy-mode numbers, per-language tables, cross-lingual drops, language preference, the OpenCC
+ablation and the McNemar family (Holm-corrected) are in [`results/leaderboard.md`](results/leaderboard.md).
 <!-- FINDINGS:END -->
 
 ## What is measured
@@ -73,11 +74,14 @@ same-lang hit**: only the query-language version counts.
 | # | system | monolingual | cross-lingual | mixed, any-lang hit | mixed, same-lang hit | mono R@1 | mono R@10 |
 |---|---|---|---|---|---|---|---|
 | 1 | `e5-base` | 0.916 [0.901, 0.930] | 0.783 [0.763, 0.802] | 0.914 [0.899, 0.929] | 0.891 [0.876, 0.906] | 0.864 | 0.964 |
-| 2 | `e5-small` | 0.888 [0.871, 0.904] | 0.656 [0.635, 0.678] | 0.887 [0.870, 0.902] | 0.877 [0.859, 0.893] | 0.824 | 0.948 |
-| 3 | `gte-multi-base` | 0.876 [0.859, 0.893] | 0.827 [0.808, 0.845] | 0.879 [0.861, 0.897] | 0.772 [0.753, 0.791] | 0.810 | 0.937 |
-| 4 | `bm25` | 0.795 [0.774, 0.815] | 0.122 [0.109, 0.136] | 0.778 [0.756, 0.799] | 0.771 [0.749, 0.792] | 0.713 | 0.874 |
-| 5 | `minilm-l12` | 0.723 [0.698, 0.748] | 0.674 [0.647, 0.699] | 0.695 [0.666, 0.721] | 0.495 [0.474, 0.516] | 0.615 | 0.833 |
-| 6 | `labse` | 0.651 [0.624, 0.677] | 0.581 [0.554, 0.608] | 0.612 [0.583, 0.641] | 0.446 [0.422, 0.470] | 0.522 | 0.784 |
+| 2 | `bge-m3` | 0.915 [0.899, 0.930] | 0.848 [0.829, 0.866] | 0.900 [0.881, 0.917] | 0.806 [0.788, 0.823] | 0.861 | 0.965 |
+| 3 | `e5-small` | 0.888 [0.871, 0.904] | 0.656 [0.635, 0.678] | 0.887 [0.870, 0.902] | 0.877 [0.859, 0.893] | 0.824 | 0.948 |
+| 4 | `gte-multi-base` | 0.876 [0.859, 0.893] | 0.827 [0.808, 0.845] | 0.879 [0.861, 0.897] | 0.772 [0.753, 0.791] | 0.810 | 0.937 |
+| 5 | `bm25` | 0.795 [0.774, 0.815] | 0.122 [0.109, 0.136] | 0.778 [0.756, 0.799] | 0.771 [0.749, 0.792] | 0.713 | 0.874 |
+| 6 | `minilm-l12` | 0.723 [0.698, 0.748] | 0.674 [0.647, 0.699] | 0.695 [0.666, 0.721] | 0.495 [0.474, 0.516] | 0.615 | 0.833 |
+| 7 | `labse` | 0.651 [0.624, 0.677] | 0.581 [0.554, 0.608] | 0.612 [0.583, 0.641] | 0.446 [0.422, 0.470] | 0.522 | 0.784 |
+
+Ranks 1 and 2 are a statistical tie on the monolingual column (see finding 1).
 
 ![Cross-lingual nDCG@10 heatmaps, hard mode](results/heatmaps/grid__hard.png)
 
@@ -87,13 +91,15 @@ Full tables (easy mode, per language, cross-lingual drops, script gap, language 
 vs hard, McNemar with Holm correction): [`results/leaderboard.md`](results/leaderboard.md).
 <!-- LEADERBOARD:END -->
 
-## Status
+## Run notes
 
-| system | status |
-|---|---|
-| bm25, e5-small, e5-base, minilm-l12, labse | done (both modes) |
-| gte-multi-base | done (both modes), run with transformers 4.57.6 because its remote code fails under 5.x (`extra_requirements` in `models.toml`; versions in the manifest) |
-| bge-m3 | running in stages: a full easy + hard pass does not fit in one 6-hour job on 2-vCPU runners |
+- `gte-multi-base` ships custom modelling code that fails under transformers 5.x, so its job ran
+  with transformers 4.57.6 (`extra_requirements` in `models.toml`); every other system ran with
+  5.22.1. Exact versions per system are in `results/manifest.json`.
+- `bge-m3` does not fit easy + hard in one 6-hour CI job on 2 vCPUs, so it ran in four staged jobs
+  (easy; hard en+id; hard zh-Hant+zh-Hans; hard mixed). The embedding cache carries over between
+  stages and partial run files are merged corpus by corpus (`trirag merge-runs`), with the data
+  fingerprint and question order checked on every merge.
 
 ## Reproduce
 
@@ -108,7 +114,8 @@ uv run trirag report --out results/
 <!-- RUNTIME:START -->
 Measured on GitHub-hosted runners (2 vCPU, 7.9 GB RAM, CPU only), one job per system, easy +
 hard: data build 1 min; BM25 1 min; MiniLM 22 min; e5-small 28 min; e5-base 1 h 34 min;
-LaBSE 1 h 52 min; gte-multi-base 2 h 08 min; bge-m3 over 6 h (staged). About 25,500 texts are embedded per dense model;
+LaBSE 1 h 52 min; gte-multi-base 2 h 08 min; bge-m3 about 6 h of embedding, split into staged
+jobs. About 25,500 texts are embedded per dense model;
 reruns reuse the embedding cache. A GPU is much faster.
 <!-- RUNTIME:END -->
 
@@ -153,8 +160,9 @@ uv run trirag cs --models all                          # Track C: code-switched 
   inputs it embeds (queries, passages and distractors together); LaBSE (256) truncates 0.1%, the e5 models
   none. MiniLM's scores partly reflect that limit. The gte-multi-base truncation rate was not
   recorded: its committed run re-scored from cached embeddings.
-- The dataset and model facts were checked against secondary sources while developing, and
-  then mechanically against the Hub by `trirag verify-hub` (see [`docs/sources.md`](docs/sources.md)).
+- The dataset and model facts were first taken from secondary sources (the development container
+  could not reach the Hub) and then checked mechanically against the Hub by `trirag verify-hub`
+  before every run ([`docs/sources.md`](docs/sources.md), [`docs/hub_snapshot.json`](docs/hub_snapshot.json)).
 
 ## Licences
 
