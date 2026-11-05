@@ -364,7 +364,7 @@
       "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
       "machine": "x86_64",
       "processor": "x86_64",
-      "git_commit": "bea11ed408b1dbcc723d3f965a242ceaad26d669",
+      "git_commit": "40d35e4b88f00758c2b5b8d48231250f6e286737",
       "packages": {
         "trilingual-rag-bench": "0.1.0",
         "datasets": "5.1.0",
@@ -384,7 +384,7 @@
       }
     }
   },
-  "updated_at": "2026-11-05T06:38:52+00:00",
+  "updated_at": "2026-11-05T09:21:41+00:00",
   "run": {
     "data_fingerprint": "1e1690b56f4978f1",
     "modes": [
@@ -432,10 +432,10 @@
           "embedding_dim": 1024
         },
         "cache": {
-          "hits": 9976,
+          "hits": 15552,
           "misses": 9984
         },
-        "elapsed_s": 9500.2
+        "elapsed_s": 9537.5
       },
       "bm25": {
         "type": "bm25",
