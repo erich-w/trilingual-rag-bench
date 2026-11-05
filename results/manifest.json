@@ -309,6 +309,30 @@
           "torch": "2.15.0",
           "PySastrawi": null
         }
+      },
+      "gte-multi-base": {
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "git_commit": "e6e18881bc4c8a5136bce92dd3db708d653eb596",
+        "packages": {
+          "trilingual-rag-bench": "0.1.0",
+          "datasets": "4.0.0",
+          "huggingface-hub": "0.36.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "rank-bm25": "0.2.2",
+          "jieba": "0.42.1",
+          "opencc": "1.4.2",
+          "matplotlib": "3.11.2",
+          "pydantic": "2.14.2",
+          "typer": "0.27.3",
+          "sentence-transformers": "5.7.0",
+          "transformers": "4.57.6",
+          "torch": "2.15.0",
+          "PySastrawi": null
+        }
       }
     },
     "report": {
@@ -316,7 +340,7 @@
       "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
       "machine": "x86_64",
       "processor": "x86_64",
-      "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+      "git_commit": "e6e18881bc4c8a5136bce92dd3db708d653eb596",
       "packages": {
         "trilingual-rag-bench": "0.1.0",
         "datasets": "5.1.0",
@@ -336,7 +360,7 @@
       }
     }
   },
-  "updated_at": "2026-11-04T22:20:54+00:00",
+  "updated_at": "2026-11-05T00:35:27+00:00",
   "run": {
     "data_fingerprint": "1e1690b56f4978f1",
     "modes": [
@@ -428,6 +452,40 @@
         },
         "elapsed_s": 1603.1
       },
+      "gte-multi-base": {
+        "type": "dense",
+        "name": "gte-multi-base",
+        "hf_id": "Alibaba-NLP/gte-multilingual-base",
+        "revision": "ca1791e0bcc104f6db161f27de1340241b13c5a4",
+        "query_prefix": "",
+        "passage_prefix": "",
+        "max_length": 512,
+        "pooling": "cls",
+        "normalize": true,
+        "trust_remote_code": true,
+        "license": "apache-2.0",
+        "params_m": 305,
+        "enabled": true,
+        "provider": "sentence-transformers",
+        "api_base": null,
+        "api_key_env": null,
+        "extra_requirements": [
+          "transformers>=4.51,<5",
+          "sentence-transformers>=3.4,<6",
+          "datasets>=3.0,<4.1"
+        ],
+        "embedder": {
+          "texts_encoded": 0,
+          "texts_truncated": 0,
+          "truncation_rate": 0.0,
+          "embedding_dim": 768
+        },
+        "cache": {
+          "hits": 87408,
+          "misses": 0
+        },
+        "elapsed_s": 14.0
+      },
       "labse": {
         "type": "dense",
         "name": "labse",
@@ -499,6 +557,8 @@
       "results/heatmaps/e5-small__hard.png",
       "results/heatmaps/grid__easy.png",
       "results/heatmaps/grid__hard.png",
+      "results/heatmaps/gte-multi-base__easy.png",
+      "results/heatmaps/gte-multi-base__hard.png",
       "results/heatmaps/labse__easy.png",
       "results/heatmaps/labse__hard.png",
       "results/heatmaps/minilm-l12__easy.png",
@@ -515,6 +575,7 @@
       "bm25",
       "e5-base",
       "e5-small",
+      "gte-multi-base",
       "labse",
       "minilm-l12"
     ],
