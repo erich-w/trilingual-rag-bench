@@ -166,11 +166,11 @@
       }
     },
     "run": {
-      "python": "3.12.3",
-      "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
-      "machine": "x86_64",
-      "processor": "x86_64",
-      "git_commit": "876e73d5d8abf31933ed8b8b021818b3bcb30116",
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+      "git_commit": "63090de3b6b921e28b408052e024576f91c33dec",
       "packages": {
         "trilingual-rag-bench": "0.1.0",
         "datasets": "5.1.0",
@@ -185,8 +185,8 @@
         "typer": "0.27.3",
         "sentence-transformers": "6.2.0",
         "transformers": "5.22.1",
-        "torch": "2.15.0",
-        "PySastrawi": null
+        "torch": "2.14.1+cu130",
+        "PySastrawi": "1.2.1"
       }
     },
     "run_by_system": {
@@ -360,11 +360,11 @@
       }
     },
     "report": {
-      "python": "3.12.3",
-      "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
-      "machine": "x86_64",
-      "processor": "x86_64",
-      "git_commit": "40d35e4b88f00758c2b5b8d48231250f6e286737",
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+      "git_commit": "63090de3b6b921e28b408052e024576f91c33dec",
       "packages": {
         "trilingual-rag-bench": "0.1.0",
         "datasets": "5.1.0",
@@ -377,18 +377,41 @@
         "matplotlib": "3.11.2",
         "pydantic": "2.14.2",
         "typer": "0.27.3",
-        "sentence-transformers": null,
-        "transformers": null,
-        "torch": null,
-        "PySastrawi": null
+        "sentence-transformers": "6.2.0",
+        "transformers": "5.22.1",
+        "torch": "2.14.1+cu130",
+        "PySastrawi": "1.2.1"
+      }
+    },
+    "rag": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+      "git_commit": "15c09805e99ecfc569afbc64fe445ab923393b5c",
+      "packages": {
+        "trilingual-rag-bench": "0.1.0",
+        "datasets": "5.1.0",
+        "huggingface-hub": "2.4.0",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "rank-bm25": "0.2.2",
+        "jieba": "0.42.1",
+        "opencc": "1.4.2",
+        "matplotlib": "3.11.2",
+        "pydantic": "2.14.2",
+        "typer": "0.27.3",
+        "sentence-transformers": "6.2.0",
+        "transformers": "5.22.1",
+        "torch": "2.14.1+cu130",
+        "PySastrawi": "1.2.1"
       }
     }
   },
-  "updated_at": "2026-11-05T09:21:41+00:00",
+  "updated_at": "2026-11-07T17:11:11+00:00",
   "run": {
     "data_fingerprint": "1e1690b56f4978f1",
     "modes": [
-      "easy",
       "hard"
     ],
     "corpora": [
@@ -597,37 +620,85 @@
           "misses": 26898
         },
         "elapsed_s": 1217.5
+      },
+      "bge-m3+bge-reranker-v2-m3": {
+        "type": "rerank",
+        "base": {
+          "type": "dense",
+          "name": "bge-m3",
+          "hf_id": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+          "query_prefix": "",
+          "passage_prefix": "",
+          "max_length": 512,
+          "pooling": "cls",
+          "normalize": true,
+          "trust_remote_code": false,
+          "license": "mit",
+          "params_m": 568,
+          "enabled": true,
+          "provider": "sentence-transformers",
+          "api_base": null,
+          "api_key_env": null,
+          "extra_requirements": []
+        },
+        "reranker": {
+          "name": "bge-reranker-v2-m3",
+          "hf_id": "BAAI/bge-reranker-v2-m3",
+          "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+          "max_length": 512,
+          "top_k": 20,
+          "license": "apache-2.0",
+          "params_m": 568
+        },
+        "embedder": {
+          "texts_encoded": 26898,
+          "texts_truncated": 0,
+          "truncation_rate": 0.0,
+          "embedding_dim": 1024
+        },
+        "cache": {
+          "hits": 36381,
+          "misses": 26898
+        },
+        "rerank_cache": {
+          "hits": 73556,
+          "misses": 322444
+        },
+        "elapsed_s": 1552.8
       }
     }
   },
   "report": {
     "out": "results",
     "files": [
-      "results/heatmaps/bge-m3__easy.png",
-      "results/heatmaps/bge-m3__hard.png",
-      "results/heatmaps/bm25__easy.png",
-      "results/heatmaps/bm25__hard.png",
-      "results/heatmaps/e5-base__easy.png",
-      "results/heatmaps/e5-base__hard.png",
-      "results/heatmaps/e5-small__easy.png",
-      "results/heatmaps/e5-small__hard.png",
-      "results/heatmaps/grid__easy.png",
-      "results/heatmaps/grid__hard.png",
-      "results/heatmaps/gte-multi-base__easy.png",
-      "results/heatmaps/gte-multi-base__hard.png",
-      "results/heatmaps/labse__easy.png",
-      "results/heatmaps/labse__hard.png",
-      "results/heatmaps/minilm-l12__easy.png",
-      "results/heatmaps/minilm-l12__hard.png",
-      "results/language_gap__easy.png",
-      "results/language_gap__hard.png",
-      "results/language_preference__bge-m3__easy.png",
-      "results/language_preference__e5-base__hard.png",
-      "results/leaderboard.md",
-      "results/results.json"
+      "results\\heatmaps\\bge-m3+bge-reranker-v2-m3__hard.png",
+      "results\\heatmaps\\bge-m3__easy.png",
+      "results\\heatmaps\\bge-m3__hard.png",
+      "results\\heatmaps\\bm25__easy.png",
+      "results\\heatmaps\\bm25__hard.png",
+      "results\\heatmaps\\e5-base__easy.png",
+      "results\\heatmaps\\e5-base__hard.png",
+      "results\\heatmaps\\e5-small__easy.png",
+      "results\\heatmaps\\e5-small__hard.png",
+      "results\\heatmaps\\grid__easy.png",
+      "results\\heatmaps\\grid__hard.png",
+      "results\\heatmaps\\gte-multi-base__easy.png",
+      "results\\heatmaps\\gte-multi-base__hard.png",
+      "results\\heatmaps\\labse__easy.png",
+      "results\\heatmaps\\labse__hard.png",
+      "results\\heatmaps\\minilm-l12__easy.png",
+      "results\\heatmaps\\minilm-l12__hard.png",
+      "results\\language_gap__easy.png",
+      "results\\language_gap__hard.png",
+      "results\\language_preference__bge-m3+bge-reranker-v2-m3__hard.png",
+      "results\\language_preference__bge-m3__easy.png",
+      "results\\leaderboard.md",
+      "results\\results.json"
     ],
     "primary_metric": "ndcg@10",
     "systems": [
+      "bge-m3+bge-reranker-v2-m3",
       "bge-m3",
       "bm25",
       "e5-base",
@@ -640,5 +711,14 @@
       "easy",
       "hard"
     ]
+  },
+  "rag": {
+    "llm": "ollama:qwen2.5:7b",
+    "retriever": "e5-base",
+    "mode": "hard",
+    "k": 3,
+    "n_questions": 5,
+    "llm_calls": 70,
+    "cache_hits": 10
   }
 }
