@@ -31,8 +31,9 @@ def workspace(tmp_path: Path, bb: BelebeleData) -> tuple[Path, Settings]:
     )
     cfg = tmp_path / "trirag.toml"
     cfg.write_text(
-        f'data_dir = "{data}"\ncache_dir = "{tmp_path / "cache"}"\n'
-        f'results_dir = "{tmp_path / "results"}"\nmodels_file = "{tmp_path / "models.toml"}"\n'
+        f'data_dir = "{data.as_posix()}"\ncache_dir = "{(tmp_path / "cache").as_posix()}"\n'
+        f'results_dir = "{(tmp_path / "results").as_posix()}"\n'
+        f'models_file = "{(tmp_path / "models.toml").as_posix()}"\n'
         "[wikipedia]\nn_distractors = 2\n[stats]\nn_bootstrap = 100\n",
         encoding="utf-8",
     )

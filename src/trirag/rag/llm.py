@@ -152,13 +152,14 @@ class AnthropicLLM:  # pragma: no cover - network
         self.client = anthropic.Anthropic()
 
     def complete(self, system: str, prompt: str) -> Completion:
-        resp = self.client.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system,
-            output_config={"effort": self.effort},
-            messages=[{"role": "user", "content": prompt}],
-        )
+        params: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": system,
+            "output_config": {"effort": self.effort},
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        resp = self.client.messages.create(**params)
         text = "".join(b.text for b in resp.content if b.type == "text")
         return Completion(text=text, stop_reason=resp.stop_reason, model=resp.model)
 
