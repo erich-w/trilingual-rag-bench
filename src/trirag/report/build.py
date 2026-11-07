@@ -64,7 +64,7 @@ def build_report(settings: Settings, out: Path, runs_dir: Path | None = None) ->
         json_report.build(res, runs, settings, manifest), out / "results.json"
     )
     md = markdown.render(res, manifest, figures)
-    (out / "leaderboard.md").write_text(md, encoding="utf-8")
+    (out / "leaderboard.md").write_text(md, encoding="utf-8", newline="\n")
     written["leaderboard.md"] = out / "leaderboard.md"
     update_manifest(
         settings.manifest_path,

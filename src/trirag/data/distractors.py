@@ -316,7 +316,7 @@ def hub_wikipedia_articles(
 
 def save_distractors(docs: Mapping[str, Sequence[Doc]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
         for lang, items in docs.items():
             for d in items:
                 rec: dict[str, Any] = {

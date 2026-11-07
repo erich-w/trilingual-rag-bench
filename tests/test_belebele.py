@@ -100,3 +100,10 @@ def test_stats(bb: BelebeleData) -> None:
     assert s["n_passages"] == 3
     assert s["n_questions"] == 5
     assert s["questions_per_passage"] == {"1": 1, "2": 2}
+
+
+def test_written_files_use_lf_on_every_os(tmp_path: Path, bb: BelebeleData) -> None:
+    """Byte-identical outputs across OSes (the data fingerprint hashes these files)."""
+    save_belebele(bb, tmp_path)
+    for name in ("belebele_passages.jsonl", "belebele_questions.jsonl"):
+        assert b"\r\n" not in (tmp_path / name).read_bytes()

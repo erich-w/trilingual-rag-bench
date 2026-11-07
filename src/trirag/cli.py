@@ -108,7 +108,9 @@ def verify_hub(
     rerankers = load_rerankers(settings.models_file)
     snap = snapshot(settings, reg, rerankers)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
     console.print(f"[green]wrote[/] {out}")
     problems = snapshot_mismatches(reg, snap)
     for r in rerankers.values():
@@ -301,7 +303,9 @@ def rag(
     slug = llm.replace(":", "_").replace("/", "_")
     out_dir = settings.results_dir / "rag"
     save({**out, "summary": summary}, out_dir / f"{slug}.json")
-    (out_dir / f"{slug}.md").write_text(render_markdown(summary, out), encoding="utf-8")
+    (out_dir / f"{slug}.md").write_text(
+        render_markdown(summary, out), encoding="utf-8", newline="\n"
+    )
     update_manifest(
         settings.manifest_path,
         "rag",
@@ -336,7 +340,7 @@ def cs_template(
     bb = load_belebele_local(settings.corpus_dir, settings.langs)
     rows = worksheet(bb, n, settings.seed)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8") as fh:
+    with out.open("w", encoding="utf-8", newline="\n") as fh:
         for r in rows:
             fh.write(_json.dumps(r, ensure_ascii=False) + "\n")
     console.print(f"[green]wrote[/] {out} ({len(rows)} questions)")
@@ -401,9 +405,11 @@ def cs(
     out = settings.results_dir / "code_switched"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"results__{mode}.json").write_text(
-        _json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        _json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
-    (out / f"results__{mode}.md").write_text(render_cs_markdown(results), encoding="utf-8")
+    (out / f"results__{mode}.md").write_text(
+        render_cs_markdown(results), encoding="utf-8", newline="\n"
+    )
     console.print(f"[green]wrote[/] {out}")
 
 

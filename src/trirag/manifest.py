@@ -96,7 +96,7 @@ def update_manifest(path: Path, section: str, payload: dict[str, Any]) -> dict[s
     manifest.setdefault("environment", {})[section] = environment()
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
         json.dump(manifest, fh, indent=2, ensure_ascii=False, sort_keys=False)
         fh.write("\n")
     return manifest
@@ -125,7 +125,7 @@ def merge_run_sections(parts: list[Path], out: Path) -> dict[str, Any]:
     base.setdefault("environment", {})["run_by_system"] = envs
     base["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8") as fh:
+    with out.open("w", encoding="utf-8", newline="\n") as fh:
         json.dump(base, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     return base

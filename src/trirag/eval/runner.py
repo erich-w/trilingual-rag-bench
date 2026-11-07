@@ -148,7 +148,7 @@ def run_system_mode(
 
 def save_run(result: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
         json.dump(result, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write("\n")
 

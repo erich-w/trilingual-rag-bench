@@ -212,11 +212,11 @@ def load_belebele_hub(
 
 def save_belebele(data: BelebeleData, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    with (out_dir / "belebele_passages.jsonl").open("w", encoding="utf-8") as fh:
+    with (out_dir / "belebele_passages.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
         for lang in data.langs:
             for pid in sorted(data.passages[lang]):
                 fh.write(json.dumps(asdict(data.passages[lang][pid]), ensure_ascii=False) + "\n")
-    with (out_dir / "belebele_questions.jsonl").open("w", encoding="utf-8") as fh:
+    with (out_dir / "belebele_questions.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
         for lang in data.langs:
             for qid in sorted(data.questions[lang]):
                 fh.write(json.dumps(asdict(data.questions[lang][qid]), ensure_ascii=False) + "\n")
