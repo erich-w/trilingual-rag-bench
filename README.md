@@ -73,15 +73,20 @@ same-lang hit**: only the query-language version counts.
 
 | # | system | monolingual | cross-lingual | mixed, any-lang hit | mixed, same-lang hit | mono R@1 | mono R@10 |
 |---|---|---|---|---|---|---|---|
-| 1 | `e5-base` | 0.916 [0.901, 0.930] | 0.783 [0.763, 0.802] | 0.914 [0.899, 0.929] | 0.891 [0.876, 0.906] | 0.864 | 0.964 |
-| 2 | `bge-m3` | 0.915 [0.899, 0.930] | 0.848 [0.829, 0.866] | 0.900 [0.881, 0.917] | 0.806 [0.788, 0.823] | 0.861 | 0.965 |
-| 3 | `e5-small` | 0.888 [0.871, 0.904] | 0.656 [0.635, 0.678] | 0.887 [0.870, 0.902] | 0.877 [0.859, 0.893] | 0.824 | 0.948 |
-| 4 | `gte-multi-base` | 0.876 [0.859, 0.893] | 0.827 [0.808, 0.845] | 0.879 [0.861, 0.897] | 0.772 [0.753, 0.791] | 0.810 | 0.937 |
-| 5 | `bm25` | 0.795 [0.774, 0.815] | 0.122 [0.109, 0.136] | 0.778 [0.756, 0.799] | 0.771 [0.749, 0.792] | 0.713 | 0.874 |
-| 6 | `minilm-l12` | 0.723 [0.698, 0.748] | 0.674 [0.647, 0.699] | 0.695 [0.666, 0.721] | 0.495 [0.474, 0.516] | 0.615 | 0.833 |
-| 7 | `labse` | 0.651 [0.624, 0.677] | 0.581 [0.554, 0.608] | 0.612 [0.583, 0.641] | 0.446 [0.422, 0.470] | 0.522 | 0.784 |
+| 1 | `bge-m3+bge-reranker-v2-m3` | 0.950 [0.937, 0.962] | 0.906 [0.890, 0.921] | 0.940 [0.925, 0.954] | 0.819 [0.803, 0.833] | 0.924 | 0.973 |
+| 2 | `e5-base` | 0.916 [0.901, 0.930] | 0.783 [0.763, 0.802] | 0.914 [0.899, 0.929] | 0.891 [0.876, 0.906] | 0.864 | 0.964 |
+| 3 | `bge-m3` | 0.915 [0.899, 0.930] | 0.848 [0.829, 0.866] | 0.900 [0.881, 0.917] | 0.806 [0.788, 0.823] | 0.861 | 0.965 |
+| 4 | `e5-small` | 0.888 [0.871, 0.904] | 0.656 [0.635, 0.678] | 0.887 [0.870, 0.902] | 0.877 [0.859, 0.893] | 0.824 | 0.948 |
+| 5 | `gte-multi-base` | 0.876 [0.859, 0.893] | 0.827 [0.808, 0.845] | 0.879 [0.861, 0.897] | 0.772 [0.753, 0.791] | 0.810 | 0.937 |
+| 6 | `bm25` | 0.795 [0.774, 0.815] | 0.122 [0.109, 0.136] | 0.778 [0.756, 0.799] | 0.771 [0.749, 0.792] | 0.713 | 0.874 |
+| 7 | `minilm-l12` | 0.723 [0.698, 0.748] | 0.674 [0.647, 0.699] | 0.695 [0.666, 0.721] | 0.495 [0.474, 0.516] | 0.615 | 0.833 |
+| 8 | `labse` | 0.651 [0.624, 0.677] | 0.581 [0.554, 0.608] | 0.612 [0.583, 0.641] | 0.446 [0.422, 0.470] | 0.522 | 0.784 |
 
-Ranks 1 and 2 are a statistical tie on the monolingual column (see finding 1).
+Ranks 2 and 3 (`e5-base`, `bge-m3`) are a statistical tie on the monolingual column (see
+finding 1). Rank 1 is the stretch system: `bge-m3` retrieves, then the `bge-reranker-v2-m3`
+cross-encoder reorders its top 20. It was run in hard mode only and is not part of the key
+findings above, which compare the single-stage retrievers. Over plain `bge-m3` it gains +0.034
+[+0.027, +0.043] monolingual and +0.041 [+0.032, +0.051] on the mixed corpus (any-language hit).
 
 ![Cross-lingual nDCG@10 heatmaps, hard mode](results/heatmaps/grid__hard.png)
 
@@ -100,6 +105,8 @@ vs hard, McNemar with Holm correction): [`results/leaderboard.md`](results/leade
   (easy; hard en+id; hard zh-Hant+zh-Hans; hard mixed). The embedding cache carries over between
   stages and partial run files are merged corpus by corpus (`trirag merge-runs`), with the data
   fingerprint and question order checked on every merge.
+- `bge-m3+bge-reranker-v2-m3` was run locally on a GPU, not on the CI runners, so its runtime is
+  not comparable with the figures under [Reproduce](#reproduce).
 
 ## Reproduce
 
@@ -140,8 +147,9 @@ uv run trirag cs --models all                          # Track C: code-switched 
   Answers are parsed strictly; unparseable outputs count as wrong and are reported. All calls are
   cached. Not run yet: it needs an LLM endpoint.
 - **Track C (code-switched queries)** — loader, validator, worksheet export and paired
-  evaluation are in place ([`docs/track_c.md`](docs/track_c.md)); the query set itself must be
-  written or verified by a native speaker, and `data/code_switched.jsonl` is empty until then.
+  evaluation are in place ([`docs/track_c.md`](docs/track_c.md)). `data/code_switched.jsonl`
+  holds 45 LLM-drafted queries, all `verified: false`; no Track C result is reported until a
+  native speaker has checked them.
 
 ## Limitations
 

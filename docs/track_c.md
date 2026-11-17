@@ -6,10 +6,12 @@ same questions' monolingual versions.
 
 ## Status
 
-`data/code_switched.jsonl` is **empty**. The queries must be written or verified by a native
-speaker (SPEC §5.5); an LLM may draft them, but drafts stay `"verified": false` and only a
-human flips that flag. `trirag cs` uses verified rows only unless `--include-unverified` is
-passed, and every output states how many rows were verified.
+`data/code_switched.jsonl` holds **45 LLM-drafted queries, none verified** (15 each of `id-en`,
+`zh-en` and `id-zh`; `"author": "draft-llm (Claude), needs native-speaker check"`). The queries
+must be written or verified by a native speaker (SPEC §5.5); an LLM may draft them, but drafts
+stay `"verified": false` and only a human flips that flag. `trirag cs` uses verified rows only
+unless `--include-unverified` is passed, and every output states how many rows were verified,
+so Track C has no reportable result until a native speaker has checked the drafts.
 
 ## Workflow
 
