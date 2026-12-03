@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use trilingual-rag-bench, please cite it as below, together with the Belebele benchmark."
+title: "trilingual-rag-bench: multilingual retrieval across English, Chinese (Hant/Hans) and Indonesian"
+abstract: >-
+  A reproducible benchmark of multilingual retrieval across English, Traditional and Simplified
+  Chinese and Bahasa Indonesia on parallel Belebele data: monolingual, cross-lingual and
+  mixed-language corpora, with paired statistics.
+type: software
+authors:
+  - given-names: Erich
+    alias: erich-w
+repository-code: "https://github.com/erich-w/trilingual-rag-bench"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-03"
+keywords:
+  - multilingual retrieval
+  - information retrieval
+  - RAG
+  - benchmark
+  - embeddings
+references:
+  - type: conference-paper
+    title: "The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants"
+    authors:
+      - family-names: Bandarkar
+        given-names: Lucas
+      - family-names: Liang
+        given-names: Davis
+      - family-names: Muller
+        given-names: Benjamin
+      - family-names: Artetxe
+        given-names: Mikel
+      - family-names: Shukla
+        given-names: Satya Narayan
+      - family-names: Husa
+        given-names: Donald
+      - family-names: Goyal
+        given-names: Naman
+      - family-names: Krishnan
+        given-names: Abhinandan
+      - family-names: Zettlemoyer
+        given-names: Luke
+      - family-names: Khabsa
+        given-names: Madian
+    year: 2024
+    collection-title: "Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)"
+    start: 749
+    end: 775

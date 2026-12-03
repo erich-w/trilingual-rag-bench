@@ -198,7 +198,7 @@ No dataset text is committed; only code, manifests and results (per-query ranks,
 ```bibtex
 @software{trilingual_rag_bench,
   title  = {trilingual-rag-bench: multilingual retrieval across English, Chinese (Hant/Hans) and Indonesian},
-  author = {erich-w},
+  author = {Erich},
   year   = {2026},
   url    = {https://github.com/erich-w/trilingual-rag-bench}
 }
