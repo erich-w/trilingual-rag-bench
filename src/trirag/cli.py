@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 from pathlib import Path
@@ -448,5 +449,18 @@ def merge_manifests(
     console.print(f"[green]wrote[/] {out} ({len(merged['run']['systems'])} systems)")
 
 
-if __name__ == "__main__":  # pragma: no cover
+def run_cli() -> None:
+    """Console-script entry point.
+
+    Output redirected on Windows uses a legacy code page that cannot encode every character the
+    CLI prints (Chinese text, arrows, the ellipsis of truncated table cells), so unencodable
+    characters are escaped instead of crashing the run.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")
     app()
+
+
+if __name__ == "__main__":  # pragma: no cover
+    run_cli()
