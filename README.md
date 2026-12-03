@@ -1,5 +1,9 @@
 # trilingual-rag-bench
 
+[![CI](https://github.com/erich-w/trilingual-rag-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/erich-w/trilingual-rag-bench/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24787113.svg)](https://doi.org/10.5281/zenodo.24787113)
+
 How well do open multilingual retrievers work across **English, Chinese (Traditional and
 Simplified) and Bahasa Indonesia**, within one language, across languages and in a mixed-language
 knowledge base? Measured on parallel Belebele data, with paired statistics.
@@ -200,7 +204,8 @@ No dataset text is committed; only code, manifests and results (per-query ranks,
   title  = {trilingual-rag-bench: multilingual retrieval across English, Chinese (Hant/Hans) and Indonesian},
   author = {Erich},
   year   = {2026},
-  url    = {https://github.com/erich-w/trilingual-rag-bench}
+  url    = {https://github.com/erich-w/trilingual-rag-bench},
+  doi    = {10.5281/zenodo.24787113}
 }
 
 @inproceedings{bandarkar-etal-2024-belebele,
