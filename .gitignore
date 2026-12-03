@@ -22,3 +22,7 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Local project notes (not part of the published repository)
+CLAUDE.md
+SPEC.md

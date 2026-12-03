@@ -1,10 +1,9 @@
 # Sources: datasets and models
 
-CLAUDE.md requires checking config names, field names, licences and prompt formats on the
-Hugging Face Hub before coding against them. **The development container for this repository
-could not reach `huggingface.co`** (blocked by its network policy), so the facts below were
-checked against the best reachable secondary sources (official GitHub repositories and widely
-used evaluation harnesses that load these exact Hub repos). Every item was then checked
+Config names, field names, licences and prompt formats of every dataset and model used here,
+with the source of each fact. They were first collected from secondary sources (official
+GitHub repositories and widely used evaluation harnesses that load these exact Hub repos).
+Every item was then checked
 mechanically against the Hub by `trirag verify-hub`, the first step of the CI benchmark
 workflow: it writes `docs/hub_snapshot.json` and exits non-zero on any disagreement with
 `models.toml` (`trirag.retrieval.registry.snapshot_mismatches`), which stops the run before

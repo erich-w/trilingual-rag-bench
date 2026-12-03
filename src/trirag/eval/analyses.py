@@ -1,4 +1,4 @@
-"""Headline analyses (SPEC §5.2) computed from stored per-query ranks.
+"""Headline analyses computed from stored per-query ranks.
 
 All comparisons are paired by query id (the run files store every vector in the same sorted
 qid order, and :func:`_vec` re-checks it) and use the passage-cluster bootstrap from

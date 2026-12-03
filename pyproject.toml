@@ -27,7 +27,7 @@ dependencies = [
 dense = ["sentence-transformers>=3.0"]
 # Track B with Claude (official SDK). Ollama / OpenAI-compatible endpoints need nothing extra.
 rag = ["anthropic>=1.0"]
-# Optional Indonesian stemming for BM25 (SPEC §4 option).
+# Optional Indonesian stemming for BM25.
 id-stem = ["PySastrawi>=1.2.0"]
 
 [project.scripts]

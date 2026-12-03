@@ -168,9 +168,14 @@ uv run trirag cs --models all                          # Track C: code-switched 
   inputs it embeds (queries, passages and distractors together); LaBSE (256) truncates 0.1%, the e5 models
   none. MiniLM's scores partly reflect that limit. The gte-multi-base truncation rate was not
   recorded: its committed run re-scored from cached embeddings.
-- The dataset and model facts were first taken from secondary sources (the development container
-  could not reach the Hub) and then checked mechanically against the Hub by `trirag verify-hub`
-  before every run ([`docs/sources.md`](docs/sources.md), [`docs/hub_snapshot.json`](docs/hub_snapshot.json)).
+- The dataset and model facts were first taken from secondary sources and are checked
+  mechanically against the Hub by `trirag verify-hub` before every run ([`docs/sources.md`](docs/sources.md), [`docs/hub_snapshot.json`](docs/hub_snapshot.json)).
+
+## How it was built
+
+Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, working
+from a written specification, with tests, strict type checks and CI as the bar for every
+change. Commits written with Claude carry a `Co-Authored-By: Claude` trailer.
 
 ## Licences
 
